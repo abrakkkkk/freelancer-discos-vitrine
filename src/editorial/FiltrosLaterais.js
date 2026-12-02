@@ -4,14 +4,6 @@ import { useState } from 'react';
 
 const COR_LOJA = { 'Loja 1': 'var(--loja-1)', 'Loja 2': 'var(--loja-2)' };
 
-const ORDENS = [
-  { id: 'padrao', label: 'Por caixa' },
-  { id: 'preco_asc', label: 'Menor preço' },
-  { id: 'preco_desc', label: 'Maior preço' },
-  { id: 'artista_asc', label: 'Artista A–Z' },
-  { id: 'titulo_asc', label: 'Título A–Z' },
-];
-
 // Gêneros visíveis antes de "Ver todos": os maiores, que cobrem quase todo o estoque.
 const GENEROS_VISIVEIS = 8;
 
@@ -37,6 +29,8 @@ export default function FiltrosLaterais({
   caixas = [],
   ordenacao,
   onOrdenacao,
+  temBusca = false,
+  tipo = 'discos',
   // [{ id, nome, total }] já na ordem de exibição; vazio esconde o grupo.
   generos = [],
   genero = '',
@@ -46,13 +40,42 @@ export default function FiltrosLaterais({
   const ativoEscondido = generos.findIndex((g) => g.id === genero) >= GENEROS_VISIVEIS;
   const generosVisiveis = todosGeneros || ativoEscondido ? generos : generos.slice(0, GENEROS_VISIVEIS);
 
-  // Caixas com nome (como "Painel 2") não cabem no quadradinho: vão para o fim, em duas colunas.
-  const comNome = (cx) => /\s/.test(String(cx.label).replace(/^caixa\s*/i, ''));
-  const caixasDaLoja = loja
-    ? caixas
-        .filter((c) => !c.loja || c.loja === loja)
-        .sort((a, b) => Number(comNome(a)) - Number(comNome(b)))
-    : [];
+  // Caixas com nome (como "Painel 2" ou "Vitrine") não cabem no quadradinho: ocupam duas colunas.
+  const comNome = (cx) => !/^\d+[a-z]?$/i.test(String(cx.label).replace(/^caixa\s*/i, '').trim());
+  const caixasDaLoja = loja ? caixas.filter((c) => !c.loja || c.loja === loja) : [];
+
+  const isVideo = tipo === 'dvds' || tipo === 'vhs';
+  const ordemAtual = ordenacao || 'padrao';
+  const opcoesOrdem = temBusca
+    ? [
+        { id: 'padrao', label: 'Relevância', ativa: ordemAtual === 'padrao' },
+        { id: 'caixa_asc', label: 'Por caixa', ativa: ordemAtual === 'caixa_asc' },
+        { id: 'preco_asc', label: 'Menor preço', ativa: ordemAtual === 'preco_asc' },
+        { id: 'preco_desc', label: 'Maior preço', ativa: ordemAtual === 'preco_desc' },
+        ...(!isVideo ? [{ id: 'artista_asc', label: 'Artista A–Z', ativa: ordemAtual === 'artista_asc' }] : []),
+        { id: 'titulo_asc', label: 'Título A–Z', ativa: ordemAtual === 'titulo_asc' },
+      ]
+    : tipo === 'discos'
+      ? [
+          { id: 'padrao', label: 'Por caixa', ativa: ordemAtual === 'padrao' || ordemAtual === 'caixa_asc' },
+          { id: 'preco_asc', label: 'Menor preço', ativa: ordemAtual === 'preco_asc' },
+          { id: 'preco_desc', label: 'Maior preço', ativa: ordemAtual === 'preco_desc' },
+          { id: 'artista_asc', label: 'Artista A–Z', ativa: ordemAtual === 'artista_asc' },
+          { id: 'titulo_asc', label: 'Título A–Z', ativa: ordemAtual === 'titulo_asc' },
+        ]
+      : [
+          { id: 'caixa_asc', label: 'Por caixa', ativa: ordemAtual === 'caixa_asc' },
+          { id: 'preco_asc', label: 'Menor preço', ativa: ordemAtual === 'preco_asc' },
+          { id: 'preco_desc', label: 'Maior preço', ativa: ordemAtual === 'preco_desc' },
+          ...(!isVideo
+            ? [{ id: 'artista_asc', label: 'Artista A–Z', ativa: ordemAtual === 'padrao' || ordemAtual === 'artista_asc' }]
+            : []),
+          {
+            id: 'titulo_asc',
+            label: 'Título A–Z',
+            ativa: (isVideo && ordemAtual === 'padrao') || ordemAtual === 'titulo_asc',
+          },
+        ];
 
   return (
     <aside className="edLateral" aria-label="Filtros do catálogo">
@@ -142,8 +165,8 @@ export default function FiltrosLaterais({
       <section className="edLatGrupo edLatGrupoOrdem">
         <h2 className="edLatTitulo">Ordenar</h2>
         <div className="edLatEscolhas">
-          {ORDENS.map((o) => (
-            <Escolha key={o.id} ativa={(ordenacao || 'padrao') === o.id} onClick={() => onOrdenacao(o.id)}>
+          {opcoesOrdem.map((o) => (
+            <Escolha key={o.id} ativa={o.ativa} onClick={() => onOrdenacao(o.id)}>
               {o.label}
             </Escolha>
           ))}

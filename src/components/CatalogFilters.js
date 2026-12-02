@@ -15,6 +15,7 @@ const PLACEHOLDER_BUSCA = {
 const NOME_FORMATO = { discos: 'discos', cds: 'CDs', dvds: 'DVDs', vhs: 'fitas VHS' };
 
 const ORDENACAO_LABELS = {
+  caixa_asc: 'Por caixa',
   preco_asc: 'Menor preço',
   preco_desc: 'Maior preço',
   artista_asc: 'Artista A–Z',
@@ -176,14 +177,12 @@ export default function CatalogFilters({
           aria-label="Ordenar itens"
           className={`fieldSelect ${temOrdenacao ? 'fieldSelectActive' : ''}`}
         >
-          <option value="padrao">Ordenar</option>
+          <option value="padrao">{busca.trim() ? 'Relevância' : 'Ordenar'}</option>
+          <option value="caixa_asc">Por caixa</option>
           <option value="preco_asc">Menor preço</option>
           <option value="preco_desc">Maior preço</option>
-          {isVideo ? (
-            <option value="titulo_asc">Título A–Z</option>
-          ) : (
-            <option value="artista_asc">Artista A–Z</option>
-          )}
+          {!isVideo && <option value="artista_asc">Artista A–Z</option>}
+          <option value="titulo_asc">Título A–Z</option>
         </select>
       </div>
 

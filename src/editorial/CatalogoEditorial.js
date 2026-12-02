@@ -155,7 +155,7 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
 
   const [categoria, setCategoria] = useState(estadoInicial.categoria);
   const [busca, setBusca] = useState(estadoInicial.busca);
-  const [debouncedBusca, setDebouncedBusca] = useState(estadoInicial.busca);
+  const [debouncedBusca, setDebouncedBusca] = useState(() => estadoInicial.busca.trim());
   const [loja, setLoja] = useState(estadoInicial.loja);
   const [caixa, setCaixa] = useState(estadoInicial.caixa);
   const [genero, setGenero] = useState(estadoInicial.genero || '');
@@ -215,15 +215,16 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
 
   // A página volta para 1 só quando a busca efetiva muda (após o debounce),
   // para não disparar uma consulta extra com o termo antigo.
-  const ultimaBuscaRef = useRef(estadoInicial.busca);
+  const ultimaBuscaRef = useRef(estadoInicial.busca.trim());
   useEffect(() => {
+    const normalizada = busca.trim();
     const aplicar = () => {
-      if (busca === ultimaBuscaRef.current) return;
-      ultimaBuscaRef.current = busca;
-      setDebouncedBusca(busca);
+      if (normalizada === ultimaBuscaRef.current) return;
+      ultimaBuscaRef.current = normalizada;
+      setDebouncedBusca(normalizada);
       setPagina(1);
     };
-    if (!busca) {
+    if (!normalizada) {
       aplicar();
       return;
     }
@@ -301,7 +302,10 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
       let ordenarColuna = null;
       let ordenarDirecao = null;
 
-      if (ordenacao === 'preco_asc') {
+      if (ordenacao === 'caixa_asc') {
+        ordenarColuna = 'caixa';
+        ordenarDirecao = 'asc';
+      } else if (ordenacao === 'preco_asc') {
         ordenarColuna = 'preco';
         ordenarDirecao = 'asc';
       } else if (ordenacao === 'preco_desc') {
@@ -403,6 +407,10 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
     setCaixa('');
     // Gênero só existe nos LPs.
     if (novaCategoria !== 'discos') setGenero('');
+    // DVDs e VHS não têm artista: mantém a mesma conversão da URL.
+    if ((novaCategoria === 'dvds' || novaCategoria === 'vhs') && ordenacao === 'artista_asc') {
+      setOrdenacao('titulo_asc');
+    }
   };
 
   useEffect(() => {
@@ -543,6 +551,8 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
         caixas={caixas}
         ordenacao={ordenacao}
         onOrdenacao={handleOrdenacaoChange}
+        temBusca={Boolean(busca.trim())}
+        tipo={categoria}
         generos={generosDisponiveis}
         genero={genero}
         onGenero={handleGeneroChange}
@@ -654,8 +664,8 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
         <ListaEditorial
           itens={itens}
           categoria={categoria}
-          // Só a ordem padrão segue as caixas; com busca ou outra ordem, a caixa vai em cada linha.
-          agruparPorCaixa={!debouncedBusca && ordenacao === 'padrao' && categoria === 'discos'}
+          // Só sem busca na ordem por caixa os discos são agrupados; com busca ou outra ordem, a caixa vai em cada linha.
+          agruparPorCaixa={!debouncedBusca && (ordenacao === 'padrao' || ordenacao === 'caixa_asc') && categoria === 'discos'}
           estaNaSacola={(item) => estaNaSacola({ ...item, categoria })}
           onAdicionar={handleAddToCart}
           onAbrir={(i) => setDetailItem({ ...i, categoria })}

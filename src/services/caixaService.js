@@ -1,5 +1,10 @@
 import { supabaseServer } from '@/lib/supabaseServer';
-import { chaveCaixa } from '@/utils/caixaUtils';
+import {
+  chaveCaixa,
+  chaveOrdemCaixa,
+  compararChavesCaixa,
+  normalizarLoja,
+} from '@/utils/caixaUtils';
 
 const TOTAL_PADRAO_CAIXAS_LOJA_1 = 55;
 const TOTAL_PADRAO_CAIXAS_LOJA_2 = 20;
@@ -104,7 +109,7 @@ export const caixaService = {
     if (!loja || loja === 'Loja 1') {
       for (let i = 1; i <= TOTAL_PADRAO_CAIXAS_LOJA_1; i++) {
         const idCaixa = String(i);
-        mapaCaixas.set(idCaixa, {
+        mapaCaixas.set(`Loja 1|${idCaixa}`, {
           caixa: idCaixa,
           loja: 'Loja 1',
           label: `Caixa ${i}`,
@@ -116,7 +121,7 @@ export const caixaService = {
     if (!loja || loja === 'Loja 2') {
       for (let i = 1; i <= TOTAL_PADRAO_CAIXAS_LOJA_2; i++) {
         const idCaixa = `Caixa ${i}B`;
-        mapaCaixas.set(idCaixa, {
+        mapaCaixas.set(`Loja 2|${idCaixa}`, {
           caixa: idCaixa,
           loja: 'Loja 2',
           label: idCaixa,
@@ -136,14 +141,15 @@ export const caixaService = {
         const raw = String(item.caixa || '').trim();
         if (!raw) continue;
 
-        const itemLoja = item.loja || loja || 'Loja 1';
+        const itemLoja = normalizarLoja(item.loja || loja, raw);
         const chave = chaveCaixa(raw, itemLoja);
+        const chaveMapa = `${itemLoja}|${chave}`;
 
-        if (mapaCaixas.has(chave)) {
-          mapaCaixas.get(chave).total += 1;
+        if (mapaCaixas.has(chaveMapa)) {
+          mapaCaixas.get(chaveMapa).total += 1;
         } else {
           const label = /^\d+$/.test(chave) ? `Caixa ${chave}` : chave;
-          mapaCaixas.set(chave, {
+          mapaCaixas.set(chaveMapa, {
             caixa: chave,
             loja: itemLoja,
             label,
@@ -153,14 +159,9 @@ export const caixaService = {
       }
     }
 
-    const resultado = Array.from(mapaCaixas.values()).sort((a, b) => {
-      if (a.loja !== b.loja) {
-        return a.loja.localeCompare(b.loja);
-      }
-      const numA = parseInt(a.caixa.replace(/\D/g, ''), 10) || 0;
-      const numB = parseInt(b.caixa.replace(/\D/g, ''), 10) || 0;
-      return numA - numB;
-    });
+    const resultado = Array.from(mapaCaixas.values()).sort((a, b) =>
+      compararChavesCaixa(chaveOrdemCaixa(a), chaveOrdemCaixa(b))
+    );
 
     caixasCache.set(cacheKey, { data: resultado, expiresAt: Date.now() + CACHE_TTL_MS });
     return resultado;

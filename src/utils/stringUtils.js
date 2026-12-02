@@ -26,7 +26,10 @@ export function formatCaixa(caixa, loja) {
   }
 
   const isNumeric = !isNaN(Number(str)) && str !== '';
-  if (loja === 'Loja 1' && isNumeric) {
+  if (loja === 'Loja 2' && isNumeric) {
+    return `Caixa ${str}B`;
+  }
+  if ((!loja || loja === 'Loja 1') && isNumeric) {
     return `Caixa ${str}`;
   }
   return str;

@@ -15,7 +15,7 @@ export const ESTADO_PADRAO = {
 
 const CATEGORIAS = ['discos', 'cds', 'dvds', 'vhs'];
 const LOJAS = ['Loja 1', 'Loja 2'];
-const ORDENACOES = ['padrao', 'preco_asc', 'preco_desc', 'artista_asc', 'titulo_asc'];
+const ORDENACOES = ['padrao', 'caixa_asc', 'preco_asc', 'preco_desc', 'artista_asc', 'titulo_asc'];
 const PARAMETROS = ['categoria', 'busca', 'loja', 'caixa', 'genero', 'ordem', 'pagina'];
 
 /** Estado do catálogo lido da URL, ou null se a URL não tiver nenhum filtro. */

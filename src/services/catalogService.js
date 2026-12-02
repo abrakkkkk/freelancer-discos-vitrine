@@ -9,16 +9,33 @@ import {
   ehAnoDaBusca,
   bateAnoDoItem,
 } from '@/utils/stringUtils';
-import { chaveCaixa, lojaPelaCaixa, variantesCaixa } from '@/utils/caixaUtils';
+import {
+  chaveCaixa,
+  chaveOrdemCaixa,
+  compararChavesCaixa,
+  compararItensPorCaixa,
+  lojaPelaCaixa,
+  rankLoja,
+  variantesCaixa,
+} from '@/utils/caixaUtils';
 import { ehGeneroValido } from '@/utils/generos';
 
 export const VALID_CATEGORIES = ['discos', 'cds', 'dvds', 'vhs'];
 // Colunas que o cliente pode usar para ordenar. Qualquer outra é ignorada, para não
 // ordenar por colunas internas nem causar erro 500 em .order().
-const COLUNAS_ORDENAVEIS = ['preco', 'artista', 'titulo'];
+const COLUNAS_ORDENAVEIS = ['caixa', 'preco', 'artista', 'titulo'];
 const DIRECOES_ORDENACAO = ['asc', 'desc'];
 const CATALOG_CACHE_TTL_MS = 60 * 1000;
+const SUPABASE_PAGE_SIZE = 1000;
+const MAX_SEARCH_ROWS = 3000;
 const catalogServerCache = new Map();
+const ordemCaixaCache = new Map();
+const comparadorTexto = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true, ignorePunctuation: true });
+
+export function limparCachesCatalogo() {
+  catalogServerCache.clear();
+  ordemCaixaCache.clear();
+}
 
 export function isValidCategory(category) {
   return VALID_CATEGORIES.includes(category);
@@ -53,8 +70,35 @@ export function aplicarFiltroCaixaNaQuery(query, filtroCaixa, filtroLoja = '') {
 // Pedaços de 3 letras do começo, do meio e do fim: com um erro de digitação, pelo menos um
 // deles continua certo. Sem curinga nas vogais, que deixaria a busca genérica demais.
 function pedacosDaPalavra(palavra) {
-  const meio = Math.max(0, Math.floor((palavra.length - 3) / 2));
-  return [...new Set([palavra.slice(0, 3), palavra.slice(meio, meio + 3), palavra.slice(-3)])];
+  const limpa = String(palavra || '').replace(/[^a-z0-9]/g, '');
+  if (limpa.length < 3) return limpa ? [limpa] : [];
+  const meio = Math.max(0, Math.floor((limpa.length - 3) / 2));
+  return [...new Set([limpa.slice(0, 3), limpa.slice(meio, meio + 3), limpa.slice(-3)])];
+}
+
+// PostgREST corta respostas únicas em 1000 linhas (max_rows); quando a busca passa disso,
+// buscamos as fatias restantes em paralelo até o teto de segurança.
+async function buscarLinhasComTeto(construirQuery, limite = MAX_SEARCH_ROWS) {
+  const tamanhoPagina = Math.min(SUPABASE_PAGE_SIZE, limite);
+  const primeira = await construirQuery(0, tamanhoPagina - 1);
+  if (primeira.error) return { data: null, count: 0, error: primeira.error };
+
+  let linhas = primeira.data || [];
+  const total = Math.min(primeira.count || linhas.length, limite);
+  if (linhas.length < tamanhoPagina || total <= linhas.length) {
+    return { data: linhas, count: primeira.count || linhas.length, error: null };
+  }
+
+  const restantes = [];
+  for (let inicio = tamanhoPagina; inicio < total; inicio += SUPABASE_PAGE_SIZE) {
+    const fim = Math.min(inicio + SUPABASE_PAGE_SIZE, total) - 1;
+    restantes.push(construirQuery(inicio, fim));
+  }
+  for (const res of await Promise.all(restantes)) {
+    if (res.error) return { data: null, count: 0, error: res.error };
+    if (Array.isArray(res.data)) linhas = linhas.concat(res.data);
+  }
+  return { data: linhas, count: primeira.count || linhas.length, error: null };
 }
 
 async function buscarComErroDeDigitacao(category, {
@@ -69,31 +113,44 @@ async function buscarComErroDeDigitacao(category, {
 }) {
   // O ano não aceita erro de digitação: entra como condição exata logo abaixo.
   const palavrasLongas = effectiveWords.filter((p) => toleranciaDigitacao(p) > 0 && !ehAnoDaBusca(p));
+  const anosNaBusca = effectiveWords.filter(ehAnoDaBusca);
   const campos = isVideo ? ['titulo'] : ['titulo', 'artista'];
-  let query = supabaseServer
-    .from(category)
-    .select(colunas)
-    .eq('deletado', false)
-    .eq('ativo', true);
-  // Cada palavra precisa bater por algum pedaço (E entre palavras, OU entre pedaços).
-  palavrasLongas.forEach((palavra) => {
-    const condicoes = pedacosDaPalavra(palavra).flatMap((pedaco) =>
-      campos.map((campo) => `${campo}.ilike.%${pedaco}%`)
-    );
-    query = query.or(condicoes.join(','));
-  });
-  effectiveWords.filter(ehAnoDaBusca).forEach((ano) => {
-    query = query.or([...campos.map((campo) => `${campo}.ilike.%${ano}%`), `ano.ilike.%${ano}%`].join(','));
-  });
-  if (filtroLoja) query = query.eq('loja', filtroLoja);
-  query = aplicarFiltroCaixaNaQuery(query, filtroCaixa, filtroLoja);
-  query = aplicarFiltroGenero(query, filtroGenero);
-  if (ordenarColuna && ordenarDirecao) {
-    const colunaReal = isVideo && ordenarColuna === 'artista' ? 'titulo' : ordenarColuna;
-    query = query.order(colunaReal, { ascending: ordenarDirecao === 'asc', nullsFirst: false });
+  const gruposCondicoes = palavrasLongas
+    .map((palavra) =>
+      pedacosDaPalavra(palavra).flatMap((pedaco) =>
+        campos.map((campo) => `${campo}.ilike.%${pedaco}%`)
+      )
+    )
+    .filter((condicoes) => condicoes.length > 0);
+
+  if (gruposCondicoes.length === 0 && anosNaBusca.length === 0) {
+    return [];
   }
 
-  const { data, error } = await query.limit(3000);
+  const construirQuery = (inicio, fim) => {
+    let query = supabaseServer
+      .from(category)
+      .select(colunas, { count: 'exact' })
+      .eq('deletado', false)
+      .eq('ativo', true);
+    // Cada palavra precisa bater por algum pedaço (E entre palavras, OU entre pedaços).
+    gruposCondicoes.forEach((condicoes) => {
+      query = query.or(condicoes.join(','));
+    });
+    anosNaBusca.forEach((ano) => {
+      query = query.or([...campos.map((campo) => `${campo}.ilike.%${ano}%`), `ano.ilike.%${ano}%`].join(','));
+    });
+    if (filtroLoja) query = query.eq('loja', filtroLoja);
+    query = aplicarFiltroCaixaNaQuery(query, filtroCaixa, filtroLoja);
+    query = aplicarFiltroGenero(query, filtroGenero);
+    if (ordenarColuna && ordenarColuna !== 'caixa' && ordenarDirecao) {
+      const colunaReal = isVideo && ordenarColuna === 'artista' ? 'titulo' : ordenarColuna;
+      query = query.order(colunaReal, { ascending: ordenarDirecao === 'asc', nullsFirst: false });
+    }
+    return query.order('id', { ascending: true }).range(inicio, fim);
+  };
+
+  const { data, error } = await buscarLinhasComTeto(construirQuery, MAX_SEARCH_ROWS);
   if (error) {
     // A segunda tentativa é um extra: se falhar, fica o "nada encontrado" da busca exata.
     console.error('Erro na busca com erro de digitação:', error);
@@ -106,40 +163,128 @@ async function buscarComErroDeDigitacao(category, {
   });
 }
 
-// Ordem padrão dos discos: loja, número da caixa (como número: 1, 2 … 10, não 1, 10, 2) e
-// título, a mesma ordem do caixote físico. O banco só ordena a coluna "caixa" como texto,
-// então a ordem é montada aqui sobre id/loja/caixa/título e guardada por 60 s.
-const SUPABASE_PAGE_SIZE = 1000;
-const ordemDiscosCache = new Map();
-const comparadorTexto = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true, ignorePunctuation: true });
-
-function chaveOrdemCaixa(item) {
-  const loja = item.loja || 'Loja 1';
-  const rankLoja = loja === 'Loja 1' ? 0 : loja === 'Loja 2' ? 1 : 2;
-  const raw = String(item.caixa ?? '').trim();
-  if (!raw) return { rankLoja: 3, numero: 0, texto: '' };
-  const numero = parseInt(raw.replace(/\D/g, ''), 10);
-  return {
-    rankLoja,
-    numero: Number.isNaN(numero) ? Number.MAX_SAFE_INTEGER : numero,
-    texto: chaveCaixa(raw, loja),
-  };
+function precoNumerico(item) {
+  if (item?.preco === null || item?.preco === undefined || item?.preco === '') return null;
+  const valor = Number(item.preco);
+  return Number.isFinite(valor) ? valor : null;
 }
 
-async function idsDiscosEmOrdem(filtroLoja, filtroGenero = '') {
-  const cacheKey = `${filtroLoja || '__ALL__'}|${filtroGenero}`;
-  const cached = ordemDiscosCache.get(cacheKey);
+/**
+ * Ordena resultados de busca em memória:
+ * - Padrão (sem ordenarColuna): Loja 1 primeiro e depois Loja 2; dentro de cada loja, relevância.
+ * - Por caixa: ordem natural/numérica (vazios/nulos no fim).
+ * - Preço/Artista/Título: ordem pedida com valores vazios/nulos no fim e desempate determinístico.
+ */
+export function ordenarResultadosBusca(
+  itens,
+  { tokensBusca = null, isVideo = false, ordenarColuna = null, ordenarDirecao = null } = {}
+) {
+  const lista = [...itens];
+
+  if (!ordenarColuna) {
+    const pontuar = createRelevanceScorer(tokensBusca || {}, isVideo);
+    const pontuacoes = new Map(lista.map((item) => [item, pontuar(item)]));
+    lista.sort(
+      (a, b) =>
+        rankLoja(a) - rankLoja(b) ||
+        pontuacoes.get(b) - pontuacoes.get(a) ||
+        (isVideo ? 0 : comparadorTexto.compare(a.artista || '', b.artista || '')) ||
+        comparadorTexto.compare(a.titulo || '', b.titulo || '') ||
+        compararItensPorCaixa(a, b, 'asc') ||
+        String(a.id ?? '').localeCompare(String(b.id ?? ''))
+    );
+    return lista;
+  }
+
+  const direcao = ordenarDirecao === 'desc' ? 'desc' : 'asc';
+  const sinal = direcao === 'desc' ? -1 : 1;
+
+  if (ordenarColuna === 'caixa') {
+    lista.sort((a, b) => compararItensPorCaixa(a, b, direcao));
+    return lista;
+  }
+
+  if (ordenarColuna === 'preco') {
+    lista.sort((a, b) => {
+      const pA = precoNumerico(a);
+      const pB = precoNumerico(b);
+      if (pA === null && pB === null) {
+        return (
+          rankLoja(a) - rankLoja(b) ||
+          (isVideo ? 0 : comparadorTexto.compare(a.artista || '', b.artista || '')) ||
+          comparadorTexto.compare(a.titulo || '', b.titulo || '') ||
+          compararItensPorCaixa(a, b, 'asc') ||
+          String(a.id ?? '').localeCompare(String(b.id ?? ''))
+        );
+      }
+      if (pA === null) return 1;
+      if (pB === null) return -1;
+      return (
+        (pA - pB) * sinal ||
+        rankLoja(a) - rankLoja(b) ||
+        (isVideo ? 0 : comparadorTexto.compare(a.artista || '', b.artista || '')) ||
+        comparadorTexto.compare(a.titulo || '', b.titulo || '') ||
+        compararItensPorCaixa(a, b, 'asc') ||
+        String(a.id ?? '').localeCompare(String(b.id ?? ''))
+      );
+    });
+    return lista;
+  }
+
+  const colunaReal = isVideo && ordenarColuna === 'artista' ? 'titulo' : ordenarColuna;
+  const secundaria = colunaReal === 'artista' ? 'titulo' : isVideo ? null : 'artista';
+
+  lista.sort((a, b) => {
+    const vA = String(a?.[colunaReal] ?? '').trim();
+    const vB = String(b?.[colunaReal] ?? '').trim();
+    if (!vA && !vB) {
+      return (
+        rankLoja(a) - rankLoja(b) ||
+        (secundaria ? comparadorTexto.compare(a?.[secundaria] || '', b?.[secundaria] || '') : 0) ||
+        compararItensPorCaixa(a, b, 'asc') ||
+        String(a.id ?? '').localeCompare(String(b.id ?? ''))
+      );
+    }
+    if (!vA) return 1;
+    if (!vB) return -1;
+    return (
+      comparadorTexto.compare(vA, vB) * sinal ||
+      rankLoja(a) - rankLoja(b) ||
+      (secundaria ? comparadorTexto.compare(a?.[secundaria] || '', b?.[secundaria] || '') : 0) ||
+      compararItensPorCaixa(a, b, 'asc') ||
+      String(a.id ?? '').localeCompare(String(b.id ?? ''))
+    );
+  });
+  return lista;
+}
+
+// Ordem por caixa: loja, número da caixa (como número: 1, 2 … 10, não 1, 10, 2) e título,
+// a mesma ordem do caixote físico. O banco só ordena a coluna "caixa" como texto, então a
+// ordem é montada aqui sobre id/loja/caixa/título e guardada por 60 s.
+async function idsEmOrdemPorCaixa(
+  category,
+  filtroLoja,
+  filtroGenero = '',
+  filtroCaixa = '',
+  direcao = 'asc'
+) {
+  const cacheKey = `${category}|${filtroLoja || '__ALL__'}|${filtroCaixa}|${filtroGenero}|${direcao}`;
+  const cached = ordemCaixaCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return cached.resultado;
+
+  const isVideo = category === 'dvds' || category === 'vhs';
+  const colunasOrdem = isVideo ? 'id, loja, caixa, titulo' : 'id, loja, caixa, titulo, artista';
 
   const consulta = (inicio) => {
     let q = supabaseServer
-      .from('discos')
-      .select('id, loja, caixa, titulo', { count: 'exact' })
+      .from(category)
+      .select(colunasOrdem, { count: 'exact' })
       .eq('deletado', false)
       .eq('ativo', true)
       .order('id')
       .range(inicio, inicio + SUPABASE_PAGE_SIZE - 1);
     if (filtroLoja) q = q.eq('loja', filtroLoja);
+    q = aplicarFiltroCaixaNaQuery(q, filtroCaixa, filtroLoja);
     return aplicarFiltroGenero(q, filtroGenero);
   };
 
@@ -157,14 +302,14 @@ async function idsDiscosEmOrdem(filtroLoja, filtroGenero = '') {
   }
 
   const comChave = linhas.map((item) => ({ item, chave: chaveOrdemCaixa(item) }));
-  comChave.sort((a, b) =>
-    a.chave.rankLoja - b.chave.rankLoja ||
-    a.chave.numero - b.chave.numero ||
-    comparadorTexto.compare(a.chave.texto, b.chave.texto) ||
-    comparadorTexto.compare(a.item.titulo || '', b.item.titulo || '') ||
-    String(a.item.id).localeCompare(String(b.item.id))
+  comChave.sort(
+    (a, b) =>
+      compararChavesCaixa(a.chave, b.chave, direcao) ||
+      comparadorTexto.compare(a.item.titulo || '', b.item.titulo || '') ||
+      (isVideo ? 0 : comparadorTexto.compare(a.item.artista || '', b.item.artista || '')) ||
+      String(a.item.id).localeCompare(String(b.item.id))
   );
-  // Posição de cada disco dentro da sua caixa, para o cabeçalho avisar quando a caixa
+  // Posição de cada item dentro da sua caixa, para o cabeçalho avisar quando a caixa
   // começou na página anterior ("continuação, 41–80 de 118").
   const ids = comChave.map(({ item }) => item.id);
   const posicoes = new Map();
@@ -172,18 +317,21 @@ async function idsDiscosEmOrdem(filtroLoja, filtroGenero = '') {
   for (let i = 1; i <= comChave.length; i++) {
     const atual = comChave[i];
     const anterior = comChave[i - 1];
-    const mudou = !atual ||
+    const mudou =
+      !atual ||
+      atual.chave.semCaixa !== anterior.chave.semCaixa ||
       atual.chave.rankLoja !== anterior.chave.rankLoja ||
+      atual.chave.loja !== anterior.chave.loja ||
       atual.chave.texto !== anterior.chave.texto;
     if (!mudou) continue;
-    const total = i - inicioGrupo;
+    const totalGrupo = i - inicioGrupo;
     for (let j = inicioGrupo; j < i; j++) {
-      posicoes.set(comChave[j].item.id, { posicao: j - inicioGrupo + 1, total });
+      posicoes.set(comChave[j].item.id, { posicao: j - inicioGrupo + 1, total: totalGrupo });
     }
     inicioGrupo = i;
   }
   const resultado = { ids, posicoes };
-  ordemDiscosCache.set(cacheKey, { resultado, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS });
+  ordemCaixaCache.set(cacheKey, { resultado, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS });
   return resultado;
 }
 
@@ -213,6 +361,9 @@ export const catalogService = {
       return { data: [], count: 0 };
     }
 
+    busca = String(busca || '').trim();
+    filtroLoja = String(filtroLoja || '').trim();
+    filtroCaixa = String(filtroCaixa || '').trim();
     filtroGenero = generoDoFiltro(category, filtroGenero);
     const cacheKey = `${category}|${pagina}|${itensPorPagina}|${filtroLoja}|${filtroCaixa}|${filtroGenero}|${busca}|${ordenarColuna || ''}|${ordenarDirecao || ''}|${soContar ? 'contar' : ''}`;
     const cached = catalogServerCache.get(cacheKey);
@@ -230,14 +381,24 @@ export const catalogService = {
     const contarBusca = soContar && Boolean(busca);
     if (contarBusca) colunas = isVideo ? 'id, titulo, ano' : 'id, titulo, artista, caixa, ano';
 
-    // Catálogo padrão de discos: caixa por número e título (ver idsDiscosEmOrdem).
-    if (category === 'discos' && !busca && !filtroCaixa && !ordenarColuna) {
-      const { ids, posicoes } = await idsDiscosEmOrdem(filtroLoja, filtroGenero);
+    // Ordenação natural por caixa sem busca: discos no padrão ou qualquer formato com "Por caixa".
+    const usarOrdemCaixaSemBusca =
+      !busca &&
+      (ordenarColuna === 'caixa' || (category === 'discos' && !filtroCaixa && !ordenarColuna));
+    if (usarOrdemCaixaSemBusca) {
+      const direcaoCaixa = ordenarColuna === 'caixa' ? ordenarDirecao : 'asc';
+      const { ids, posicoes } = await idsEmOrdemPorCaixa(
+        category,
+        filtroLoja,
+        filtroGenero,
+        filtroCaixa,
+        direcaoCaixa
+      );
       const idsPagina = ids.slice((pagina - 1) * itensPorPagina, pagina * itensPorPagina);
       let itensPagina = [];
       if (idsPagina.length > 0) {
         const { data, error } = await supabaseServer
-          .from('discos')
+          .from(category)
           .select(colunas)
           .in('id', idsPagina);
         if (error) {
@@ -261,64 +422,58 @@ export const catalogService = {
       return resultado;
     }
 
-    let query = supabaseServer
-      .from(category)
-      .select(colunas, { count: 'exact' })
-      .eq('deletado', false)
-      .eq('ativo', true);
-
-    if (filtroLoja) {
-      query = query.eq('loja', filtroLoja);
-    }
-
-    query = aplicarFiltroCaixaNaQuery(query, filtroCaixa, filtroLoja);
-    query = aplicarFiltroGenero(query, filtroGenero);
-
-    if (ordenarColuna && ordenarDirecao) {
-      const crescente = ordenarDirecao === 'asc';
-      // DVD/VHS não têm artista: ordena por título.
-      const colunaReal = (isVideo && ordenarColuna === 'artista') ? 'titulo' : ordenarColuna;
-      query = query.order(colunaReal, { ascending: crescente, nullsFirst: false });
-    } else {
-      // Discos numa caixa só (filtro de caixa): título, como no caixote e na página da caixa.
-      if (category === 'discos') {
-        query = query.order('titulo');
-      } else {
-        if (!isVideo) query = query.order('artista');
-        query = query.order('titulo');
-      }
-    }
-
-    let tokensBusca = null;
     if (busca) {
-      tokensBusca = extractSearchTokens(busca);
+      const tokensBusca = extractSearchTokens(busca);
       const { effectiveWords } = tokensBusca;
 
-      effectiveWords.forEach((palavra) => {
-        const padrao = accentInsensitivePattern(palavra);
-        // Um ano na busca ("roberto carlos 1980") também procura no ano de lançamento.
-        const noAno = ehAnoDaBusca(palavra) ? `,ano.imatch."${palavra}"` : '';
-        if (isVideo) {
-          query = noAno ? query.or(`titulo.imatch."${padrao}"${noAno}`) : query.filter('titulo', 'imatch', padrao);
-        } else {
-          query = query.or(`titulo.imatch."${padrao}",artista.imatch."${padrao}",caixa.imatch."${padrao}"${noAno}`);
+      if (effectiveWords.length === 0) {
+        const vazio = { data: [], count: 0 };
+        catalogServerCache.set(cacheKey, {
+          result: vazio,
+          expiresAt: Date.now() + CATALOG_CACHE_TTL_MS,
+        });
+        return vazio;
+      }
+
+      const construirQueryBusca = (inicio, fim) => {
+        let query = supabaseServer
+          .from(category)
+          .select(colunas, { count: 'exact' })
+          .eq('deletado', false)
+          .eq('ativo', true);
+
+        if (filtroLoja) {
+          query = query.eq('loja', filtroLoja);
         }
-      });
-      query = query.limit(3000);
-    } else {
-      query = query.range((pagina - 1) * itensPorPagina, pagina * itensPorPagina - 1);
-    }
 
-    const { data: dadosBrutos, count, error } = await query;
-    if (error) {
-      console.error('Erro na consulta do catálogo:', error);
-      throw error;
-    }
+        query = aplicarFiltroCaixaNaQuery(query, filtroCaixa, filtroLoja);
+        query = aplicarFiltroGenero(query, filtroGenero);
 
-    let itensFiltrados = dadosBrutos || [];
+        if (!contarBusca && ordenarColuna && ordenarColuna !== 'caixa' && ordenarDirecao) {
+          const crescente = ordenarDirecao === 'asc';
+          const colunaReal = isVideo && ordenarColuna === 'artista' ? 'titulo' : ordenarColuna;
+          query = query.order(colunaReal, { ascending: crescente, nullsFirst: false });
+        }
+        query = query.order('id', { ascending: true });
 
-    if (busca && tokensBusca) {
-      const { effectiveWords } = tokensBusca;
+        effectiveWords.forEach((palavra) => {
+          const padrao = accentInsensitivePattern(palavra);
+          // Um ano na busca ("roberto carlos 1980") também procura no ano de lançamento.
+          const noAno = ehAnoDaBusca(palavra) ? `,ano.imatch."${palavra}"` : '';
+          if (isVideo) {
+            query = noAno ? query.or(`titulo.imatch."${padrao}"${noAno}`) : query.filter('titulo', 'imatch', padrao);
+          } else {
+            query = query.or(`titulo.imatch."${padrao}",artista.imatch."${padrao}",caixa.imatch."${padrao}"${noAno}`);
+          }
+        });
+        return query.range(inicio, fim);
+      };
+
+      const { data: dadosBrutos, error } = await buscarLinhasComTeto(construirQueryBusca, MAX_SEARCH_ROWS);
+      if (error) {
+        console.error('Erro na consulta do catálogo:', error);
+        throw error;
+      }
 
       const filtrarExato = (lista) => lista.filter((item) => {
         const tituloSemAcento = removeAcentos(item.titulo || '');
@@ -340,7 +495,8 @@ export const catalogService = {
           );
         });
       });
-      itensFiltrados = filtrarExato(itensFiltrados);
+
+      let itensFiltrados = filtrarExato(dadosBrutos || []);
 
       // Nada exato: tenta de novo aceitando erro de digitação ("beatls" acha "beatles").
       if (!contarBusca && itensFiltrados.length === 0 && effectiveWords.some((p) => toleranciaDigitacao(p) > 0)) {
@@ -362,15 +518,16 @@ export const catalogService = {
         return contagem;
       }
 
-      if (!ordenarColuna) {
-        const pontuar = createRelevanceScorer(tokensBusca, isVideo);
-        const pontuacoes = new Map(itensFiltrados.map((item) => [item, pontuar(item)]));
-        itensFiltrados.sort((itemA, itemB) => pontuacoes.get(itemB) - pontuacoes.get(itemA));
-      }
+      const ordenados = ordenarResultadosBusca(itensFiltrados, {
+        tokensBusca,
+        isVideo,
+        ordenarColuna,
+        ordenarDirecao,
+      });
 
       const inicio = (pagina - 1) * itensPorPagina;
-      const paginados = itensFiltrados.slice(inicio, inicio + itensPorPagina);
-      const searchResult = { data: paginados, count: itensFiltrados.length };
+      const paginados = ordenados.slice(inicio, inicio + itensPorPagina);
+      const searchResult = { data: paginados, count: ordenados.length };
       catalogServerCache.set(cacheKey, {
         result: searchResult,
         expiresAt: Date.now() + CATALOG_CACHE_TTL_MS,
@@ -378,7 +535,43 @@ export const catalogService = {
       return searchResult;
     }
 
-    const finalResult = { data: itensFiltrados, count: count || 0 };
+    let query = supabaseServer
+      .from(category)
+      .select(colunas, { count: 'exact' })
+      .eq('deletado', false)
+      .eq('ativo', true);
+
+    if (filtroLoja) {
+      query = query.eq('loja', filtroLoja);
+    }
+
+    query = aplicarFiltroCaixaNaQuery(query, filtroCaixa, filtroLoja);
+    query = aplicarFiltroGenero(query, filtroGenero);
+
+    if (ordenarColuna && ordenarDirecao) {
+      const crescente = ordenarDirecao === 'asc';
+      // DVD/VHS não têm artista: ordena por título.
+      const colunaReal = (isVideo && ordenarColuna === 'artista') ? 'titulo' : ordenarColuna;
+      query = query.order(colunaReal, { ascending: crescente, nullsFirst: false }).order('id', { ascending: true });
+    } else {
+      // Discos numa caixa só (filtro de caixa): título, como no caixote e na página da caixa.
+      if (category === 'discos') {
+        query = query.order('titulo').order('id', { ascending: true });
+      } else {
+        if (!isVideo) query = query.order('artista');
+        query = query.order('titulo').order('id', { ascending: true });
+      }
+    }
+
+    query = query.range((pagina - 1) * itensPorPagina, pagina * itensPorPagina - 1);
+
+    const { data: dadosBrutos, count, error } = await query;
+    if (error) {
+      console.error('Erro na consulta do catálogo:', error);
+      throw error;
+    }
+
+    const finalResult = { data: dadosBrutos || [], count: count || 0 };
     catalogServerCache.set(cacheKey, {
       result: finalResult,
       expiresAt: Date.now() + CATALOG_CACHE_TTL_MS,

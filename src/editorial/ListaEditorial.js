@@ -8,7 +8,7 @@ import { getCartItemKey } from '@/utils/cartUtils';
 import { formatCaixa, extractRecordLabel } from '@/utils/stringUtils';
 import { seloDoItem } from '@/utils/condicoes';
 import { hrefDaCaixa } from '@/utils/lojas';
-import { chaveCaixa } from '@/utils/caixaUtils';
+import { chaveCaixa, normalizarLoja } from '@/utils/caixaUtils';
 import { FiCheck, FiChevronRight, FiPlus } from 'react-icons/fi';
 import { ed } from './rotas';
 import Botao from '@/components/Botao';
@@ -24,7 +24,8 @@ function agrupar(itens) {
   const grupos = [];
   for (const item of itens) {
     // Chave canônica: "1" e "Caixa 1" são a mesma caixa.
-    const chave = `${item.loja || ''}|${chaveCaixa(item.caixa, item.loja || 'Loja 1')}`;
+    const lojaCanon = normalizarLoja(item.loja, item.caixa);
+    const chave = `${lojaCanon}|${chaveCaixa(item.caixa, lojaCanon)}`;
     const ultimo = grupos[grupos.length - 1];
     if (ultimo && ultimo.chave === chave) ultimo.itens.push(item);
     else grupos.push({ chave, loja: item.loja, caixa: item.caixa, itens: [item] });

@@ -14,6 +14,12 @@ describe('filtros do catálogo na URL', () => {
     expect(ler(montarQueryDoEstado(estado))).toEqual(estado);
   });
 
+  it('preserva ordenação explícita por caixa na URL', () => {
+    const estado = { ...ESTADO_PADRAO, busca: 'caetano', ordenacao: 'caixa_asc' };
+    expect(montarQueryDoEstado(estado)).toBe('busca=caetano&ordem=caixa_asc');
+    expect(ler('busca=caetano&ordem=caixa_asc')).toEqual(estado);
+  });
+
   it('gênero vai na URL e só vale para LPs', () => {
     expect(montarQueryDoEstado({ ...ESTADO_PADRAO, genero: 'mpb' })).toBe('genero=mpb');
     expect(ler('genero=mpb').genero).toBe('mpb');
