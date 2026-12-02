@@ -50,11 +50,10 @@ export function dadosDoSite() {
         openingHoursSpecification: [
           {
             '@type': 'OpeningHoursSpecification',
-            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+            dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
             opens: '09:00',
             closes: '17:00',
           },
-          { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:00', closes: '15:00' },
         ],
         sameAs: [`https://www.instagram.com/${LOJA.instagram}/`],
         contactPoint: {

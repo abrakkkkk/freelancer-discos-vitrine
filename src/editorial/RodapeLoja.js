@@ -13,7 +13,7 @@ export default function RodapeLoja() {
             {LOJA.rua} · Centro, Fortaleza
           </a>
           <span aria-hidden="true">·</span>
-          <span>Seg a sex 9h–17h, sáb 9h–15h</span>
+          <span>Ter a sáb 9h–17h, seg fechada</span>
         </p>
         <nav className="rodapeLojaAcoes" aria-label="Contato">
           <a

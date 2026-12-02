@@ -24,8 +24,8 @@ const MAPA_EMBUTIDO = `https://maps.google.com/maps?q=${encodeURIComponent(
 )}&z=17&output=embed`;
 
 const HORARIOS = [
-  ['Segunda a sexta', '9h às 17h'],
-  ['Sábado', '9h às 15h'],
+  ['Terça a sábado', '9h às 17h'],
+  ['Domingo e segunda', 'Fechada'],
 ];
 
 export default function ContatoPage() {
