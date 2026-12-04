@@ -19,18 +19,18 @@ const ativosComCapa = () =>
 // principal; se um sair do estoque, entra o próximo da mesma fila.
 const DESTAQUES = {
   internacionais: [
-    31007, // Bruno Mars, Doo-Wops & Hooligans
-    30621, // Bob Marley & The Wailers, Legend
-    31003, // Green Day, American Idiot
-    31020, // Green Day, Dookie
-    22701, // Taylor Swift, The Life of a Showgirl
+    31526, // Red Hot Chili Peppers, Californication
+    31897, // Billie Eilish, When We All Fall Asleep, Where Do We Go?
+    31896, // Michael Jackson, Number Ones
+    32946, // David Bowie, The Rise And Fall Of Ziggy Stardust...
+    31534, // Lauryn Hill, The Miseducation Of Lauryn Hill
   ],
   brasileiros: [
-    20890, // Tribalistas, Tribalistas
-    25127, // Marina Sena, Coisas Naturais
-    30001, // Tim Maia, Tim Maia
+    20927, // Djonga, Heresia
+    20909, // Rita Lee, Santa Rita De Sampa
+    21937, // Alceu Valença, Molhado De Suor
+    20894, // Caetano Veloso, Meu Coco
     24668, // Djavan, Malásia
-    31004, // Zeca Pagodinho, Deixa Clarear
   ],
 };
 
