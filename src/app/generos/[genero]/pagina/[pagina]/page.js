@@ -1,0 +1,29 @@
+import { notFound, redirect } from 'next/navigation';
+import PaginaGenero, { metadadosDoGenero } from '@/editorial/PaginaGenero';
+
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+  return [];
+}
+
+function parsePagina(valor) {
+  if (!/^\d+$/.test(String(valor || ''))) return null;
+  const n = Number(valor);
+  return Number.isSafeInteger(n) && n >= 1 ? n : null;
+}
+
+export async function generateMetadata({ params }) {
+  const { genero, pagina } = await params;
+  const num = parsePagina(pagina);
+  if (!num || num === 1) return {};
+  return metadadosDoGenero(genero, num);
+}
+
+export default async function GeneroPaginadoPage({ params }) {
+  const { genero, pagina } = await params;
+  const num = parsePagina(pagina);
+  if (!num) notFound();
+  if (num === 1) redirect(`/generos/${genero}`);
+  return <PaginaGenero generoId={genero} pagina={num} />;
+}

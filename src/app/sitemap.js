@@ -1,6 +1,8 @@
 import { supabaseServer } from '@/lib/supabaseServer';
 import { caixaService } from '@/services/caixaService';
-import { VALID_CATEGORIES } from '@/services/catalogService';
+import { contarDiscosPorGenero, VALID_CATEGORIES } from '@/services/catalogService';
+import { GENEROS } from '@/utils/generos';
+import { MINIMO_DISCOS_GENERO_INDEXAVEL } from '@/editorial/PaginaGenero';
 import { hrefDaCaixa } from '@/utils/lojas';
 
 const SITE = 'https://freelancerdiscos.com.br';
@@ -51,11 +53,21 @@ export default async function sitemap() {
   // Caixas com itens e a página de cada disco à venda. Se o banco falhar,
   // o sitemap sai só com as páginas fixas em vez de quebrar.
   try {
-    const [caixasLoja1, caixasLoja2, ...itensPorCategoria] = await Promise.all([
+    const [caixasLoja1, caixasLoja2, contagemGeneros, ...itensPorCategoria] = await Promise.all([
       caixaService.getCaixasComContagem('Loja 1'),
       caixaService.getCaixasComContagem('Loja 2'),
+      contarDiscosPorGenero(GENEROS.map((g) => g.id)).catch(() => ({})),
       ...VALID_CATEGORIES.map((c) => itensDaCategoria(c)),
     ]);
+
+    const generos = GENEROS.filter((g) => (contagemGeneros[g.id] || 0) >= MINIMO_DISCOS_GENERO_INDEXAVEL).map(
+      (g) => ({
+        url: `${SITE}/generos/${g.id}`,
+        lastModified: agora,
+        changeFrequency: 'daily',
+        priority: 0.7,
+      })
+    );
 
     const caixas = [...caixasLoja1, ...caixasLoja2]
       .filter((cx) => cx.total > 0)
@@ -72,7 +84,7 @@ export default async function sitemap() {
       }))
     );
 
-    return [...fixas, ...caixas, ...discos];
+    return [...fixas, ...generos, ...caixas, ...discos];
   } catch (erro) {
     console.error(erro);
     return fixas;

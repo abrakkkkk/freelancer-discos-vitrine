@@ -35,6 +35,7 @@ export async function POST(request) {
 
   ids.forEach((id) => revalidatePath(`/disco/${categoria}/${id}`));
   revalidatePath('/lojas', 'layout');
+  if (categoria === 'discos') revalidatePath('/generos', 'layout');
   // Home e prateleiras só se refazem sozinhas a cada hora: o aviso do estoque as atualiza já.
   revalidatePath('/');
   revalidatePath('/chegaram-agora');

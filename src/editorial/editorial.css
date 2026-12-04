@@ -1198,6 +1198,25 @@ body:has(.productDetailDialog) .sacolaAviso {
   color: var(--text-muted);
   text-wrap: pretty;
 }
+
+/* Descrição da página de gênero (/generos/[genero]). */
+.edGeneroIntro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 12px 0 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.edGeneroIntro p {
+  margin: 0;
+  max-width: 68ch;
+  text-wrap: pretty;
+}
 .edDiscoVizinhos {
   margin-top: 40px;
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { FiChevronRight } from 'react-icons/fi';
 
-export const hrefDoGenero = (id) => `/?genero=${id}`;
+export const hrefDoGenero = (id) => `/generos/${id}`;
 
 /**
  * Link para o catálogo filtrado pelo gênero. Na folha que abre por cima do catálogo,

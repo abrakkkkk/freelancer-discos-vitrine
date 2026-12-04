@@ -11,6 +11,10 @@ import Botao from '@/components/Botao';
 
 export const revalidate = 3600;
 
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }) {
   const { loja: lojaSlug } = await params;
   const nomeLoja = nomeLojaPorSlug(lojaSlug);

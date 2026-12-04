@@ -9,10 +9,10 @@ import ListaEditorial, { agruparPorLetra, idLetra } from './ListaEditorial';
 import { BarraEditorial } from './NavEditorial';
 
 // Caixa anterior e próxima da mesma loja.
-function VizinhasCaixa({ anterior, proxima }) {
+function VizinhasCaixa({ anterior, proxima, titulo = 'Outras caixas' }) {
   if (!anterior && !proxima) return null;
   return (
-    <nav className="edVizinhas" aria-label="Outras caixas">
+    <nav className="edVizinhas" aria-label={titulo}>
       {anterior ? (
         <Link href={anterior.href} className="edVizinha">
           <FiChevronLeft size={18} aria-hidden="true" />
@@ -39,6 +39,7 @@ export default function CaixaEditorialClient({
   porLetra = true,
   mostrarCaixa = false,
   ondeBusca = 'nesta caixa',
+  tituloVizinhas = 'Outras caixas',
 }) {
   const [detailItem, setDetailItem] = useState(null);
   const [busca, setBusca] = useState('');
@@ -96,7 +97,7 @@ export default function CaixaEditorialClient({
         )}
         {(anterior || proxima) && (
           <section>
-            <h2 className="edLatTitulo">Outras caixas</h2>
+            <h2 className="edLatTitulo">{tituloVizinhas}</h2>
             <div className="edCaixaLatVizinhas">
               {anterior && (
                 <Link href={anterior.href} className="edLatEscolha">
@@ -116,7 +117,7 @@ export default function CaixaEditorialClient({
       </aside>
 
       <div className="edCaixaPrincipal">
-      <VizinhasCaixa anterior={anterior} proxima={proxima} />
+      <VizinhasCaixa anterior={anterior} proxima={proxima} titulo={tituloVizinhas} />
       {itens.length > 6 && (
         <div className="edCaixaBuscaCelular" style={{ marginBottom: '14px' }}>
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
@@ -165,7 +166,7 @@ export default function CaixaEditorialClient({
         />
       )}
 
-      <VizinhasCaixa anterior={anterior} proxima={proxima} />
+      <VizinhasCaixa anterior={anterior} proxima={proxima} titulo={tituloVizinhas} />
       </div>
 
       <ProductDetailSheet

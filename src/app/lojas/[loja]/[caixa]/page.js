@@ -13,6 +13,10 @@ import { JsonLd, trilha } from '@/utils/dadosEstruturados';
 
 export const revalidate = 3600;
 
+export function generateStaticParams() {
+  return [];
+}
+
 function decodificarCaixa(caixaParam) {
   try {
     return decodeURIComponent(caixaParam || '').trim();
