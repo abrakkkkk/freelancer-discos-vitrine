@@ -27,13 +27,20 @@ export async function generateMetadata({ params }) {
   const caixa = decodificarCaixa(caixaParam);
   if (!nomeLoja || !caixa) return {};
   const nome = `${formatCaixa(caixa, nomeLoja)} · ${nomeLoja}`;
+  // Endereço padrão da caixa, sem variações de grafia nem ?de=catalogo.
+  const caminho = hrefDaCaixa(nomeLoja, caixa);
+  // Caixa vazia fica fora do Google (era "soft 404" no Search Console), mas os links continuam valendo.
+  const chave = chaveCaixa(caixa, nomeLoja);
+  const caixas = await caixaService.getCaixasComContagem(nomeLoja);
+  const vazia = !caixas.some((c) => c.loja === nomeLoja && c.caixa === chave && c.total > 0);
   return {
     title: nome,
-    alternates: { canonical: `/lojas/${lojaSlug}/${caixaParam}` },
+    alternates: { canonical: caminho },
+    ...(vazia && { robots: { index: false, follow: true } }),
     ...compartilhamento({
       titulo: `${nome} · Freelancer Discos`,
       descricao: `Tudo o que está na ${formatCaixa(caixa, nomeLoja)} da ${nomeLoja}, Freelancer Discos.`,
-      caminho: `/lojas/${lojaSlug}/${caixaParam}`,
+      caminho,
     }),
   };
 }

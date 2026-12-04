@@ -1189,6 +1189,15 @@ body:has(.productDetailDialog) .sacolaAviso {
 .edDiscoSacola {
   margin-top: 20px;
 }
+
+/* Parágrafo sobre o disco (também lido pelo Google). */
+.edDiscoSobre {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
 .edDiscoVizinhos {
   margin-top: 40px;
 }

@@ -8,6 +8,7 @@ import { BarraEditorial, NavDesktopEditorial } from '@/editorial/NavEditorial';
 import { compartilhamento } from '@/utils/seo';
 import { dadosDoDisco, JsonLd } from '@/utils/dadosEstruturados';
 import { faixasDoItem } from '@/utils/faixas';
+import { nomeDoDisco, textoDoDisco, tituloDoDisco } from '@/utils/textoDisco';
 
 // O estoque avisa (/api/revalidar) quando o disco muda; o tempo é só uma rede de segurança.
 export const revalidate = 86400;
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }) {
   const resultado = await buscarDisco(categoria, id);
   if (!resultado) return {};
   const { item } = resultado;
-  const nome = item.artista ? `${item.artista} · ${item.titulo}` : item.titulo;
+  const nome = nomeDoDisco(item);
   const preco = Number(item.preco) > 0
     ? Number(item.preco).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/ /g, ' ')
     : null;
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }) {
     .filter(Boolean)
     .join(' · ');
   return {
-    title: nome,
+    title: tituloDoDisco(item, categoria),
     alternates: { canonical: `/disco/${categoria}/${id}` },
     // No WhatsApp o disco aparece com a própria capa, o preço e onde está.
     ...compartilhamento({
@@ -73,8 +74,8 @@ export async function generateMetadata({ params }) {
       caminho: `/disco/${categoria}/${id}`,
       imagem: item.capa_url ? { url: item.capa_url, alt: `Capa de ${nome}` } : null,
     }),
-    // No Google o nome do disco abre a descrição; no WhatsApp ele já vem no título.
-    description: `${nome}. ${descricao}. Freelancer Discos.`,
+    // No Google: o parágrafo do disco (formato, ano, gênero, estado, onde está) e o preço.
+    description: [textoDoDisco(item, categoria), preco && `Preço: ${preco}.`].filter(Boolean).join(' '),
   };
 }
 
@@ -98,7 +99,12 @@ export default async function DiscoPage({ params }) {
         <NavDesktopEditorial />
       </header>
 
-      <DiscoEditorialClient item={resultado.item} vizinhos={resultado.vizinhos} faixas={faixas} />
+      <DiscoEditorialClient
+        item={resultado.item}
+        vizinhos={resultado.vizinhos}
+        faixas={faixas}
+        texto={textoDoDisco(resultado.item, categoria)}
+      />
 
       <BarraEditorial />
     </div>

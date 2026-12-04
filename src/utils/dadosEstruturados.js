@@ -1,6 +1,7 @@
 // Dados estruturados (schema.org em JSON-LD) para o Google entender a loja e os discos.
 import { hrefDaCaixa } from '@/utils/lojas';
 import { formatCaixa } from '@/utils/stringUtils';
+import { textoDoDisco } from '@/utils/textoDisco';
 
 export const SITE = 'https://freelancerdiscos.com.br';
 const ORG_ID = `${SITE}/#loja`;
@@ -119,7 +120,7 @@ export function dadosDoDisco(item, categoria) {
     sku: `${categoria}-${item.id}`,
     category: FORMATO[categoria] || 'Disco',
     url: `${SITE}${caminho}`,
-    description: [FORMATO[categoria], item.ano, item.observacao].filter(Boolean).join(' · ') || nome,
+    description: textoDoDisco(item, categoria),
   };
   if (item.capa_url) produto.image = item.capa_url;
   if (item.artista) produto.brand = { '@type': 'Brand', name: item.artista };

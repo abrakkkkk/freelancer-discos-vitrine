@@ -1,3 +1,5 @@
+import { chaveCaixa } from '@/utils/caixaUtils';
+
 // Lojas com página própria em /lojas/[loja].
 const LOJAS_POR_SLUG = {
   'loja-1': 'Loja 1',
@@ -15,7 +17,8 @@ export function nomeLojaPorSlug(slug) {
  */
 export function hrefDaCaixa(loja, caixa, { doCatalogo = false } = {}) {
   const slug = Object.keys(LOJAS_POR_SLUG).find((s) => LOJAS_POR_SLUG[s] === loja);
-  const valor = String(caixa ?? '').trim();
+  // Sempre a forma padrão da caixa ("Caixa 05" e "5" viram o mesmo endereço): um endereço só por caixa no Google.
+  const valor = chaveCaixa(caixa, loja);
   if (!slug || !valor) return null;
   return `/lojas/${slug}/${encodeURIComponent(valor)}${doCatalogo ? '?de=catalogo' : ''}`;
 }

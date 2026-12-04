@@ -25,7 +25,7 @@ function precoBRL(valor) {
  * Página própria de um disco, com endereço para compartilhar. No celular a lista
  * abre o detalhe, então aqui só chega quem veio por link compartilhado.
  */
-export default function DiscoEditorialClient({ item, vizinhos = [], faixas = null }) {
+export default function DiscoEditorialClient({ item, vizinhos = [], faixas = null, texto = '' }) {
   const router = useRouter();
   const { estaNaSacola, adicionar } = useCart();
   const naSacola = estaNaSacola(item);
@@ -140,6 +140,8 @@ export default function DiscoEditorialClient({ item, vizinhos = [], faixas = nul
               </div>
             )}
           </dl>
+
+          {texto && <p className="edDiscoSobre">{texto}</p>}
 
           {botaoSacola('edDiscoSacola')}
         </div>
