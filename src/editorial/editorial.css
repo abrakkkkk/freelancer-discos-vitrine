@@ -2175,10 +2175,6 @@ a.vlFaixaItem:focus-visible {
   .vlAberturaTexto {
     max-width: none;
   }
-
-  .vlAberturaLinha {
-    display: block;
-  }
 }
 
 /* Abertura: título e texto à esquerda, capas soltas à direita (só computador; no celular a
@@ -2325,7 +2321,8 @@ a.vlFaixaItem:focus-visible {
 
   .edInicioMobile .vlAberturaTexto {
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.4;
+    text-wrap: balance;
   }
 
   .edInicioMobile .vlPilha {
@@ -2409,26 +2406,18 @@ a.vlFaixaItem:focus-visible {
   }
 }
 
-/* Link "Ver o catálogo completo" no celular: linha própria, sem sublinhado, seta para baixo
-   (o link desce até o catálogo). */
+/* Link "catálogo completo" no celular: acompanha o texto sem espaçamento extra e leva até o catálogo. */
 @media (max-width: 1023px) {
-  .edInicioMobile .vlAberturaLinha {
-    display: block;
-    margin-top: 4px;
-  }
-
   .edInicioMobile .vlAberturaLink {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    min-height: 32px;
     font-weight: 500;
     text-decoration: none;
+    white-space: nowrap;
   }
 
   .edInicioMobile .vlAberturaSeta {
     display: inline;
-    flex-shrink: 0;
+    margin-left: 3px;
+    vertical-align: -2px;
   }
 
   .edInicioMobile .vlAberturaLink:active {
