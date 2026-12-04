@@ -83,19 +83,12 @@ export default function VitrineLoja({ vitrine }) {
             estoque
           </h2>
           <p className="vlAberturaTexto">
-            {/* No celular a frase é mais curta: "Atualizado a cada venda. Ver o catálogo completo." */}
-            <span className="vlSoDesktop">O acervo das lojas em um só lugar, atualizado a cada venda. </span>
-            <span className="vlSoCelular">Atualizado a cada venda. </span>
-            <span className="vlAberturaLinha">
-              <span className="vlSoDesktop">Confira também nosso </span>
-              <a href="#todo-o-estoque" className="vlAberturaLink" onClick={irParaEstoque}>
-                <span>
-                  <span className="vlSoCelular">Ver o </span>catálogo completo
-                </span>
-                <FiArrowDown size={14} className="vlSoCelular vlAberturaSeta" aria-hidden="true" />
-              </a>
-              <span className="vlSoDesktop">.</span>
-            </span>
+            Confira também nosso{' '}
+            <a href="#todo-o-estoque" className="vlAberturaLink" onClick={irParaEstoque}>
+              <span>catálogo completo</span>
+              <FiArrowDown size={14} className="vlSoCelular vlAberturaSeta" aria-hidden="true" />
+            </a>
+            <span className="vlSoDesktop">.</span>
           </p>
         </div>
         <Pilha hero={vitrine.hero} />
