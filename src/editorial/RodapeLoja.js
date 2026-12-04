@@ -1,4 +1,5 @@
-import { PiArrowUpBold, PiInstagramLogoBold, PiWhatsappLogoBold } from 'react-icons/pi';
+import Link from 'next/link';
+import { PiArrowsLeftRightBold, PiArrowUpBold, PiInstagramLogoBold, PiWhatsappLogoBold } from 'react-icons/pi';
 import { LOJA } from '@/utils/dadosEstruturados';
 
 // Fecho das páginas no computador: onde fica, quando abre e como falar com a loja, numa linha.
@@ -34,6 +35,10 @@ export default function RodapeLoja() {
             <PiInstagramLogoBold size={16} aria-hidden="true" />
             Instagram
           </a>
+          <Link href="/trocas-e-devolucoes" className="rodapeLojaLink">
+            <PiArrowsLeftRightBold size={16} aria-hidden="true" />
+            Trocas e devoluções
+          </Link>
           <a href="#" className="rodapeLojaLink">
             <PiArrowUpBold size={16} aria-hidden="true" />
             Voltar ao topo

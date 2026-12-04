@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import {
   PiArrowUpRightBold,
   PiInstagramLogoBold,
@@ -102,6 +103,16 @@ export default function ContatoPage() {
               Ver o perfil
               <PiArrowUpRightBold size={14} aria-hidden="true" />
             </a>
+          </section>
+
+          <section className="edContatoBloco" aria-labelledby="contato-trocas">
+            <h2 id="contato-trocas" className="edContatoRotulo">Trocas e devoluções</h2>
+            <p className="edContatoNota">
+              Prazo de 7 dias, reembolso, crédito na loja ou troca por outro disco.
+            </p>
+            <Link href="/trocas-e-devolucoes" className="edContatoLink">
+              Ver política de trocas e devoluções
+            </Link>
           </section>
         </div>
 
