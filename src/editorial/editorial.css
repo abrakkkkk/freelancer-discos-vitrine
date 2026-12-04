@@ -1998,11 +1998,11 @@ a.vlFaixaItem:focus-visible {
 
   .vlAbertura {
     /* O texto começa na mesma margem do logo e das prateleiras; a pilha ocupa a direita. */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 600px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
     align-items: center;
-    gap: 12px 64px;
-    padding: 16px 0 24px;
-    margin-bottom: 32px;
+    gap: 12px 56px;
+    padding: 12px 0 20px;
+    margin-bottom: 24px;
   }
 
   .vlAberturaTitulo {
@@ -2147,15 +2147,15 @@ a.vlFaixaItem:focus-visible {
 
 /* Link "catálogo completo" na abertura: leva até a seção "Todo o estoque". */
 .vlAberturaLink {
-  color: var(--accent-texto);
+  color: #f06464;
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: rgba(240, 100, 100, 0.55);
   text-underline-offset: 3px;
   transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 .vlAberturaLink:hover {
-  color: #f08080;
+  color: #f78b8b;
   text-decoration-color: currentColor;
 }
 
@@ -2406,11 +2406,13 @@ a.vlFaixaItem:focus-visible {
   }
 }
 
-/* Link "catálogo completo" no celular: acompanha o texto sem espaçamento extra e leva até o catálogo. */
+/* Link "catálogo completo" no celular: acompanha o texto sem vão extra, mas mantém área de toque >= 44px. */
 @media (max-width: 1023px) {
   .edInicioMobile .vlAberturaLink {
+    display: inline-block;
+    padding: 12px 0;
+    margin: -12px 0;
     font-weight: 500;
-    text-decoration: none;
     white-space: nowrap;
   }
 
@@ -2421,7 +2423,7 @@ a.vlFaixaItem:focus-visible {
   }
 
   .edInicioMobile .vlAberturaLink:active {
-    color: #f08080;
+    color: #f78b8b;
   }
 }
 

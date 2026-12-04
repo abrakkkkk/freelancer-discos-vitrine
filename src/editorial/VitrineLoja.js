@@ -83,7 +83,7 @@ export default function VitrineLoja({ vitrine }) {
             estoque
           </h2>
           <p className="vlAberturaTexto">
-            Confira também nosso{' '}
+            Confira nosso{' '}
             <a href="#todo-o-estoque" className="vlAberturaLink" onClick={irParaEstoque}>
               <span>catálogo completo</span>
               <FiArrowDown size={14} className="vlSoCelular vlAberturaSeta" aria-hidden="true" />

@@ -51,11 +51,11 @@ async function emDestaque() {
   return resultado;
 }
 
-// Capas da abertura: o disco da Ana Frango Elétrico por cima e quatro capas das caixas 50 e 51.
+// Capas da abertura: capa de destaque mais nítida por cima e quatro capas das caixas 50 e 51 nos cantos.
 // Se algum sair do estoque, entra o próximo da lista.
 const HERO = {
-  destaque: [22708, 20889, 26808], // Ana Frango Elétrico (Little Electric Chicken Heart; Me Chama De Gato...)
-  capas: [31018, 28158, 31016, 25127, 30209, 30220, 31020], // Marvin Gaye, Chico Science, Kraftwerk, Marina Sena, Grace Jones, Tom Zé, Green Day
+  destaque: [31018, 28158, 31016], // Marvin Gaye (What's Going On), Chico Science, Kraftwerk
+  capas: [28158, 31016, 22708, 30209, 25127, 30220, 31020], // Chico Science, Kraftwerk, Ana Frango Elétrico, Grace Jones, Marina Sena, Tom Zé, Green Day
 };
 
 async function capasDoHero() {
@@ -63,7 +63,7 @@ async function capasDoHero() {
   if (error) throw error;
   const emEstoque = new Map(data.map((d) => [d.id, d]));
   const destaque = HERO.destaque.map((id) => emEstoque.get(id)).find(Boolean) || null;
-  const capas = HERO.capas.map((id) => emEstoque.get(id)).filter(Boolean).slice(0, 4);
+  const capas = HERO.capas.map((id) => emEstoque.get(id)).filter((d) => d && d.id !== destaque?.id).slice(0, 4);
   return { destaque, capas };
 }
 
