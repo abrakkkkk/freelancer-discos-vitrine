@@ -1998,15 +1998,15 @@ a.vlFaixaItem:focus-visible {
 
   .vlAbertura {
     /* O texto começa na mesma margem do logo e das prateleiras; a pilha ocupa a direita. */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 580px);
     align-items: center;
-    gap: 12px 56px;
+    gap: 12px 48px;
     padding: 12px 0 20px;
     margin-bottom: 24px;
   }
 
   .vlAberturaTitulo {
-    font-size: 60px;
+    font-size: 68px;
   }
 
   .vlAberturaTexto {
@@ -2229,6 +2229,21 @@ a.vlFaixaItem:focus-visible {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
 }
 
+/* No desktop a pilha abre mais na horizontal: fecha o vão central sem aumentar a altura do hero. */
+@media (min-width: 1024px) {
+  .vlPilha {
+    aspect-ratio: 580 / 370;
+  }
+
+  .vlPilhaCapa {
+    width: 34%;
+  }
+
+  .vlPilhaDestaque {
+    width: 46%;
+  }
+}
+
 /* Entre 1024 e 1279px: a busca do cabeçalho vai para uma linha própria e a pilha encolhe. */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .edInicio .storeHeader {
@@ -2243,8 +2258,12 @@ a.vlFaixaItem:focus-visible {
   }
 
   .vlAbertura {
-    grid-template-columns: minmax(0, 1fr) 400px;
-    gap: 12px 40px;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: 12px 32px;
+  }
+
+  .vlAberturaTitulo {
+    font-size: 56px;
   }
 }
 
