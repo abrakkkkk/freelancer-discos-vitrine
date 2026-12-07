@@ -26,7 +26,9 @@ export default function TrocasEDevolucoesPage() {
       <JsonLd dados={trilha([['Início', '/'], ['Trocas e devoluções', CAMINHO]])} />
       <header className="storeHeader">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-          <img src="/logo.png" alt="" className="headerLogo" />
+          <Link href="/" className="headerLogoLink" aria-label="Ir para a página inicial">
+            <img src="/logo.png" alt="Freelancer Discos" className="headerLogo" />
+          </Link>
           <div style={{ minWidth: 0 }}>
             <h1 className="headerTitle">Trocas e devoluções</h1>
             <p className="headerSubtitle">Política para compras na loja e para todo o Brasil</p>

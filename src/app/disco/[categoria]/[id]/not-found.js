@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { getChegaramAgora } from '@/services/vitrineService';
 import Botao from '@/components/Botao';
 import CaixaEditorialClient from '@/editorial/CaixaEditorialClient';
@@ -17,7 +18,9 @@ export default async function DiscoNaoEncontrado() {
     <div className="pageContainer">
       <header className="storeHeader">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-          <img src="/logo.png" alt="" className="headerLogo" />
+          <Link href="/" className="headerLogoLink" aria-label="Ir para a página inicial">
+            <img src="/logo.png" alt="Freelancer Discos" className="headerLogo" />
+          </Link>
           <div style={{ minWidth: 0 }}>
             <h1 className="headerTitle">Este disco já foi vendido</h1>
             <p className="headerSubtitle">Ou saiu do estoque da vitrine.</p>

@@ -42,7 +42,9 @@ export default async function LojasEditorialPage() {
     <div className="pageContainer">
       <header className="storeHeader">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-          <img src="/logo.png" alt="" className="headerLogo" />
+          <Link href="/" className="headerLogoLink" aria-label="Ir para a página inicial">
+            <img src="/logo.png" alt="Freelancer Discos" className="headerLogo" />
+          </Link>
           <div style={{ minWidth: 0 }}>
             <h1 className="headerTitle">Caixas</h1>
             <p className="headerSubtitle">Escolha a loja e a caixa</p>

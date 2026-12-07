@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import CategoryTabs, { CATEGORIES } from '@/components/CategoryTabs';
 import CatalogFilters from '@/components/CatalogFilters';
@@ -133,13 +134,13 @@ function CatalogoCarregando() {
   return (
     <div className="pageContainer">
       <header className="storeHeader">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+        <Link href="/" className="headerBrandLink" aria-label="Freelancer Discos — Página inicial">
           <img src="/logo.png" alt="" className="headerLogo" />
           <div style={{ minWidth: 0 }}>
             <h1 className="headerTitle">Freelancer Discos</h1>
             <p className="headerSubtitle">Vitrine do estoque</p>
           </div>
-        </div>
+        </Link>
         <NavDesktopEditorial />
       </header>
       <ListaCarregando />
@@ -482,6 +483,22 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
 
   const semFiltro = categoria === 'discos' && !debouncedBusca && !loja && !caixa && !genero && ordenacao === 'padrao' && pagina === 1;
 
+  const irParaInicio = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    setDetailItem(null);
+    setCategoria('discos');
+    ultimaBuscaRef.current = '';
+    setBusca('');
+    setDebouncedBusca('');
+    setLoja('');
+    setCaixa('');
+    setGenero('');
+    setOrdenacao('padrao');
+    setPagina(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   useLayoutEffect(() => {
     const antes = buscaTopoAntes.current;
     const el = buscaRef.current;
@@ -495,13 +512,13 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
     <TotalEstoqueContext.Provider value={semFiltro && !loading && !erro && total ? total : null}>
     <div className={`pageContainer ${className}`.trim()}>
       <header className="storeHeader">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+        <Link href="/" onClick={irParaInicio} className="headerBrandLink" aria-label="Freelancer Discos — Página inicial">
           <img src="/logo.png" alt="" className="headerLogo" />
           <div style={{ minWidth: 0 }}>
             <h1 className="headerTitle">Freelancer Discos</h1>
             <p className="headerSubtitle">Vitrine do estoque</p>
           </div>
-        </div>
+        </Link>
 
         {vitrine && (
           <BuscaTopo

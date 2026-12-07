@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabaseServer';
 import { aplicarFiltroCaixaNaQuery, isValidCategory } from '@/services/catalogService';
@@ -94,13 +95,13 @@ export default async function DiscoPage({ params }) {
     <div className="pageContainer">
       <JsonLd dados={dadosDoDisco(resultado.item, categoria)} />
       <header className="storeHeader">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+        <Link href="/" className="headerBrandLink" aria-label="Freelancer Discos — Página inicial">
           <img src="/logo.png" alt="" className="headerLogo" />
           <div style={{ minWidth: 0 }}>
             <p className="headerTitle">Freelancer Discos</p>
             <p className="headerSubtitle">Vitrine do estoque</p>
           </div>
-        </div>
+        </Link>
         <NavDesktopEditorial />
       </header>
 

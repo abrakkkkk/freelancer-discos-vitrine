@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import CompartilharClient from '@/components/CompartilharClient';
 import { BarraEditorial, NavDesktopEditorial } from '@/editorial/NavEditorial';
 import { compartilhamento } from '@/utils/seo';
@@ -17,7 +18,9 @@ export default function CompartilharEditorialPage() {
     <div className="pageContainer edPaginaCompartilhar">
       <header className="storeHeader">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-          <img src="/logo.png" alt="" className="headerLogo" />
+          <Link href="/" className="headerLogoLink" aria-label="Ir para a página inicial">
+            <img src="/logo.png" alt="Freelancer Discos" className="headerLogo" />
+          </Link>
           <div style={{ minWidth: 0 }}>
             <h1 className="headerTitle">Compartilhar</h1>
           </div>

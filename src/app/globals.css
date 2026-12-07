@@ -145,6 +145,29 @@ select:focus-visible,
   border-bottom: 1px solid var(--border);
 }
 
+.headerBrandLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.headerLogoLink {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+}
+
+.headerBrandLink:focus-visible,
+.headerLogoLink:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .headerLogo {
   height: 38px;
   width: auto;
