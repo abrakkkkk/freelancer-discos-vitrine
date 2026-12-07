@@ -1825,14 +1825,45 @@ body:has(.productDetailDialog) .sacolaAviso {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.4;
-  color: var(--text);
+  color: var(--text-muted);
 }
 
 .cartNota svg {
   flex-shrink: 0;
-  color: #c23a3a;
+  color: var(--text-dim);
+}
+
+.cartAvisoFechada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background-color: var(--bg-input);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.cartAvisoFechadaSelo {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-etiqueta);
+  background-color: var(--accent);
+  color: var(--text-strong);
+  font-family: var(--font-editorial), var(--font-title);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .cartTotal {
@@ -1934,10 +1965,38 @@ body:has(.productDetailDialog) .sacolaAviso {
 .vlFaixaItem {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin: 0;
   color: inherit;
   text-decoration: none;
+}
+
+.vlFaixaItem svg {
+  flex-shrink: 0;
+}
+
+.vlFaixaHorario {
+  font-weight: 600;
+}
+
+.vlFaixaCurto {
+  display: none;
+}
+
+.vlFaixaFechada {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: var(--radius-etiqueta);
+  background-color: var(--bg);
+  color: var(--text-strong);
+  font-family: var(--font-editorial), var(--font-title);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* Área de toque de 44px no link do WhatsApp sem aumentar a faixa: a altura extra é
@@ -2317,18 +2376,32 @@ a.vlFaixaItem:focus-visible {
   .vlFaixa {
     display: flex;
     flex-wrap: nowrap;
-    gap: 12px;
+    gap: 8px;
     min-height: 32px;
-    padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
-    font-size: 12px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+    font-size: 11.5px;
+    line-height: 1.2;
   }
 
   .vlFaixa .vlFaixaDivisor {
     display: block;
   }
 
+  .vlFaixa .vlFaixaCurto {
+    display: inline;
+  }
+
   .vlFaixa .vlFaixaLongo {
     display: none;
+  }
+
+  .vlFaixa .vlFaixaItem {
+    white-space: nowrap;
+  }
+
+  .vlFaixa .vlFaixaFechada {
+    padding: 2px 5px;
+    font-size: 11px;
   }
 
   .edInicioMobile .vitrineTopo .vlVitrine,

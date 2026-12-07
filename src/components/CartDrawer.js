@@ -6,6 +6,7 @@ import { formatCaixa } from '@/utils/stringUtils';
 import Localizacao from './Localizacao';
 import Botao from './Botao';
 import { generateWhatsAppUrl, getCartItemKey } from '@/utils/cartUtils';
+import { avisoLojaFechada } from '@/utils/horarioLoja';
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { FiX, FiTrash2, FiInfo, FiRotateCcw } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
@@ -72,6 +73,7 @@ export default function CartDrawer({
     style: 'currency',
     currency: 'BRL',
   });
+  const avisoFechada = avisoLojaFechada();
 
   // Depois do await, o Safari do iPhone pode bloquear a nova aba;
   // nesse caso abre o WhatsApp na mesma aba (a sacola continua salva).
@@ -335,6 +337,13 @@ export default function CartDrawer({
             >
               {validando ? 'Verificando estoque...' : 'Enviar pedido no WhatsApp'}
             </Botao>
+
+            {avisoFechada && (
+              <p role="note" className="cartAvisoFechada tabularNums">
+                <span className="cartAvisoFechadaSelo">{avisoFechada.selo}</span>
+                <span>{avisoFechada.detalhe}</span>
+              </p>
+            )}
           </div>
         )}
       </div>

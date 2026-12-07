@@ -13,8 +13,6 @@ export default function RodapeLoja() {
           <a href={LOJA.mapa} target="_blank" rel="noopener noreferrer" className="rodapeLojaLink">
             {LOJA.rua} · Centro, Fortaleza
           </a>
-          <span aria-hidden="true">·</span>
-          <span>Ter a sáb 9h–17h, seg fechada</span>
         </p>
         <nav className="rodapeLojaAcoes" aria-label="Contato">
           <a
