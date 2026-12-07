@@ -6,7 +6,6 @@ import { FiClock, FiTruck } from 'react-icons/fi';
 import { WHATSAPP_PHONE } from '@/utils/cartUtils';
 import {
   HORARIO_CURTO,
-  HORARIO_DIAS_FECHADOS,
   estaFechadaHoje,
 } from '@/utils/horarioLoja';
 
@@ -24,9 +23,7 @@ export default function FaixaServico() {
       <p className="vlFaixaItem vlFaixaHorario tabularNums">
         <FiClock size={14} aria-hidden="true" className={fechadaHoje ? 'vlFaixaLongo' : undefined} />
         {fechadaHoje && <span className="vlFaixaFechada">Fechada hoje</span>}
-        <span className="vlFaixaLongo">
-          {HORARIO_CURTO} · {HORARIO_DIAS_FECHADOS}
-        </span>
+        <span className="vlFaixaLongo">{HORARIO_CURTO}</span>
         <span className="vlFaixaCurto">Ter–sáb 9h–17h</span>
       </p>
       <span className="vlFaixaDivisor" aria-hidden="true" />
@@ -43,7 +40,7 @@ export default function FaixaServico() {
         rel="noopener noreferrer"
       >
         <FaWhatsapp size={15} aria-hidden="true" />
-        Também estamos disponíveis no WhatsApp
+        WhatsApp
       </a>
     </div>
   );
