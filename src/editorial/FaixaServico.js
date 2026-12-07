@@ -29,8 +29,7 @@ export default function FaixaServico() {
       <span className="vlFaixaDivisor" aria-hidden="true" />
       <p className="vlFaixaItem">
         <FiTruck size={14} aria-hidden="true" />
-        <span className="vlFaixaLongo">Entregas para todo o Brasil</span>
-        <span className="vlFaixaCurto">Envio p/ todo o Brasil</span>
+        Entregas para todo o Brasil
       </p>
       <span className="vlFaixaDivisor vlFaixaLongo" aria-hidden="true" />
       <a
