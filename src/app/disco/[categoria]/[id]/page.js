@@ -108,7 +108,6 @@ export default async function DiscoPage({ params }) {
         item={resultado.item}
         vizinhos={resultado.vizinhos}
         faixas={faixas}
-        texto={textoDoDisco(resultado.item, categoria)}
       />
 
       <BarraEditorial />

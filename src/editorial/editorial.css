@@ -1190,16 +1190,7 @@ body:has(.productDetailDialog) .sacolaAviso {
   margin-top: 20px;
 }
 
-/* Parágrafo sobre o disco (também lido pelo Google). */
-.edDiscoSobre {
-  margin-top: 16px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--text-muted);
-  text-wrap: pretty;
-}
-
-/* Descrição da página de gênero (/generos/[genero]). */
+/* Barra de ação da página de gênero (/generos/[genero]). */
 .edGeneroIntro {
   display: flex;
   flex-wrap: wrap;
@@ -1212,11 +1203,6 @@ body:has(.productDetailDialog) .sacolaAviso {
   color: var(--text-muted);
 }
 
-.edGeneroIntro p {
-  margin: 0;
-  max-width: 68ch;
-  text-wrap: pretty;
-}
 .edDiscoVizinhos {
   margin-top: 40px;
 }

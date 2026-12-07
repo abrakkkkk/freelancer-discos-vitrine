@@ -115,7 +115,6 @@ export default async function PaginaGenero({ generoId, pagina = 1 }) {
       </header>
 
       <div className="edGeneroIntro">
-        <p>{genero.descricao}</p>
         <Link href={`/?genero=${genero.id}`} className="edCaixaLink">
           Filtrar no catálogo completo
         </Link>
