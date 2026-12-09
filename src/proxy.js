@@ -5,7 +5,17 @@ import { nomeLojaPorSlug, hrefDaCaixa } from '@/utils/lojas';
 // Uma caixa tem um endereço só. "/lojas/loja-1/Caixa%2005" vira "/lojas/loja-1/5" com 308,
 // para o Google não ver a mesma caixa em vários endereços (Search Console: "Cópia").
 export function proxy(request) {
-  const [, , lojaSlug, segmento] = request.nextUrl.pathname.split('/');
+  const { pathname, search } = request.nextUrl;
+
+  // Filtros na home (/?genero=, /?busca=, etc.) carregam no navegador e geravam "Soft 404" no Search Console.
+  // A home limpa (/) segue indexável; variações com query ficam noindex, follow.
+  if (pathname === '/') {
+    const resposta = NextResponse.next();
+    if (search) resposta.headers.set('X-Robots-Tag', 'noindex, follow');
+    return resposta;
+  }
+
+  const [, , lojaSlug, segmento] = pathname.split('/');
   const nomeLoja = nomeLojaPorSlug(lojaSlug);
   if (!nomeLoja || !segmento) return NextResponse.next();
 
@@ -25,5 +35,5 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: '/lojas/:loja/:caixa',
+  matcher: ['/', '/lojas/:loja/:caixa'],
 };
