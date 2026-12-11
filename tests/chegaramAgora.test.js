@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  EXIBIR_SELO_NOVO,
   LIMITE_RECADASTRO,
   chaveLoteRecadastro,
   detectarLotesDeRecadastro,
@@ -81,8 +82,8 @@ describe('chegaramAgora — detecção de recadastro de caixote', () => {
     expect(ehItemDeRecadastro(novidades[0], lotes)).toBe(false);
   });
 
-  it('marca selo Novo para nacionais da caixa Novidades e exclui o lote de metal', () => {
-    expect(ehDiscoNovo({ id: 33550, loja: 'Loja 1', caixa: 'Novidades' }, 'discos')).toBe(true);
+  it('respeita EXIBIR_SELO_NOVO nos nacionais da caixa Novidades e exclui o lote de metal', () => {
+    expect(ehDiscoNovo({ id: 33550, loja: 'Loja 1', caixa: 'Novidades' }, 'discos')).toBe(EXIBIR_SELO_NOVO);
     expect(ehDiscoNovo({ id: 33560, loja: 'Loja 1', caixa: 'Novidades' }, 'discos')).toBe(false);
   });
 

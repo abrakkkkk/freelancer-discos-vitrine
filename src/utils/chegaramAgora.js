@@ -8,6 +8,9 @@ export const LIMITE_RECADASTRO = 40;
 // Caixas dedicadas a discos novos na Loja 1 ficam livres do bloqueio de lote e recebem o selo "Novo".
 export const CAIXAS_NOVIDADES_LOJA_1 = new Set(['49', '50', '51']);
 
+// Flag temporária para desligar o selo "Novo" na interface (basta voltar para true para reativar).
+export const EXIBIR_SELO_NOVO = false;
+
 // Lote de discos de metal cadastrados em 2026-12-11 na caixa "Novidades" (IDs 33556–33600):
 // não recebem o selo "Novo" e ficam depois dos nacionais cadastrados antes no mesmo dia.
 export const LOTE_METAL_NOVIDADES_MIN_ID = 33556;
@@ -25,6 +28,7 @@ function ehCaixaNovidadesLoja1(loja, caixaNormalizada) {
 
 /** Discos das caixas 49, 50, 51 e Novidades da Loja 1 são discos novos (exceto o lote de metal). */
 export function ehDiscoNovo(item, categoria = item?.categoria) {
+  if (!EXIBIR_SELO_NOVO) return false;
   if (categoria && categoria !== 'discos') return false;
   if (ehLoteMetalNovidades(item)) return false;
   const rawCaixa = String(item?.caixa ?? '').trim();
