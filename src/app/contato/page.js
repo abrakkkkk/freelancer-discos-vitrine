@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LogoLoja from '@/components/LogoLoja';
 import {
   PiArrowUpRightBold,
   PiInstagramLogoBold,
@@ -36,7 +37,7 @@ export default function ContatoPage() {
       <header className="storeHeader">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
           <Link href="/" className="headerLogoLink" aria-label="Ir para a página inicial">
-            <img src="/logo.png" alt="Freelancer Discos" className="headerLogo" />
+            <LogoLoja alt="Freelancer Discos" />
           </Link>
           <div style={{ minWidth: 0 }}>
             <h1 className="headerTitle">Contato</h1>
@@ -57,7 +58,6 @@ export default function ContatoPage() {
                 {LOJA.bairroCidade} · {LOJA.cep}
               </span>
             </p>
-            <p className="edContatoNota">Loja 1, Loja 2 e o Anexo ficam lado a lado.</p>
             <a href={LOJA.mapa} target="_blank" rel="noopener noreferrer" className="edContatoLink">
               <PiMapPinBold size={18} aria-hidden="true" />
               Abrir no Google Maps

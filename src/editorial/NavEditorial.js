@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { PiArchiveBold, PiMapPinBold, PiQrCodeBold, PiShoppingBagOpenBold, PiVinylRecordBold } from 'react-icons/pi';
 import { useCart } from '@/components/CartProvider';
+import BotaoTema from '@/components/BotaoTema';
 
 import { BASE, ed } from './rotas';
 
@@ -66,28 +67,32 @@ export function NavDesktopEditorial() {
   const { quantidade, abrir } = useCart();
 
   return (
-    <nav aria-label="Navegação desktop" className="desktopHeaderNav edNavDesktop">
-      {ITENS.map(({ chave, href, rotulo, Icone }) => (
-        <Link
-          key={chave}
-          href={href}
-          aria-current={ativos[chave] ? 'page' : undefined}
-          className={`desktopNavLink ${ativos[chave] ? 'desktopNavLinkActive' : ''}`}
+    <>
+      <BotaoTema className="temaToggleMobile" />
+      <nav aria-label="Navegação desktop" className="desktopHeaderNav edNavDesktop">
+        {ITENS.map(({ chave, href, rotulo, Icone }) => (
+          <Link
+            key={chave}
+            href={href}
+            aria-current={ativos[chave] ? 'page' : undefined}
+            className={`desktopNavLink ${ativos[chave] ? 'desktopNavLinkActive' : ''}`}
+          >
+            <Icone size={18} aria-hidden="true" />
+            <span>{rotulo}</span>
+          </Link>
+        ))}
+        <BotaoTema className="temaToggleDesktop" />
+        <button
+          type="button"
+          onClick={abrir}
+          className="desktopNavCartBtn tabularNums"
+          aria-label={quantidade > 0 ? `Abrir sacola, ${quantidade} ${quantidade === 1 ? 'item' : 'itens'}` : 'Abrir sacola'}
         >
-          <Icone size={18} aria-hidden="true" />
-          <span>{rotulo}</span>
-        </Link>
-      ))}
-      <button
-        type="button"
-        onClick={abrir}
-        className="desktopNavCartBtn tabularNums"
-        aria-label={quantidade > 0 ? `Abrir sacola, ${quantidade} ${quantidade === 1 ? 'item' : 'itens'}` : 'Abrir sacola'}
-      >
-        <PiShoppingBagOpenBold size={18} aria-hidden="true" />
-        <span>Sacola</span>
-        {quantidade > 0 && <span className="desktopNavCartBadge">{quantidade}</span>}
-      </button>
-    </nav>
+          <PiShoppingBagOpenBold size={18} aria-hidden="true" />
+          <span>Sacola</span>
+          {quantidade > 0 && <span className="desktopNavCartBadge">{quantidade}</span>}
+        </button>
+      </nav>
+    </>
   );
 }

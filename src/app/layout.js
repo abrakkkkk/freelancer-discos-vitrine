@@ -42,12 +42,17 @@ export const viewport = {
   initialScale: 1,
   // Necessário para env(safe-area-inset-*) funcionar no iPhone (home indicator).
   viewportFit: 'cover',
-  themeColor: '#09090b',
+  themeColor: '#111114',
 };
+
+const SCRIPT_TEMA = `(function(){try{var s=localStorage.getItem('freelancer-tema');var t=(s==='light'||s==='dark')?s:(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR" className={`${figtree.variable} ${barlowCondensed.variable}`}>
+    <html lang="pt-BR" className={`${figtree.variable} ${barlowCondensed.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body>
         <CartProvider>
           <PularParaCatalogo />

@@ -31,7 +31,7 @@ export default function GlobalError({ error, reset, retry }) {
           borderRadius: 'var(--radius-lg)',
         }}
       >
-        <FiAlertTriangle size={28} color="#d4a373" aria-hidden="true" />
+        <FiAlertTriangle size={28} color="var(--accent-texto)" aria-hidden="true" />
         <h1 className="headerTitle">Algo deu errado</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '14px', maxWidth: '340px' }}>
           Não foi possível carregar esta página agora. Tente de novo em alguns segundos.

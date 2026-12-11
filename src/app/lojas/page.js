@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LogoLoja from '@/components/LogoLoja';
 import { FiChevronRight } from 'react-icons/fi';
 import { caixaService } from '@/services/caixaService';
 import { getDestaquesPorLoja } from '@/services/destaquesService';
@@ -43,7 +44,7 @@ export default async function LojasEditorialPage() {
       <header className="storeHeader">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
           <Link href="/" className="headerLogoLink" aria-label="Ir para a página inicial">
-            <img src="/logo.png" alt="Freelancer Discos" className="headerLogo" />
+            <LogoLoja alt="Freelancer Discos" />
           </Link>
           <div style={{ minWidth: 0 }}>
             <h1 className="headerTitle">Caixas</h1>

@@ -85,7 +85,7 @@ export default function CatalogFilters({
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: 1, minWidth: 0 }}>
         <FiSearch
           size={18}
-          color="#8a8a93"
+          color="var(--text-dim)"
           style={{ position: 'absolute', left: '12px', pointerEvents: 'none' }}
         />
         <input

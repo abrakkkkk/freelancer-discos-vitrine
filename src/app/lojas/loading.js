@@ -1,3 +1,4 @@
+import LogoLoja from '@/components/LogoLoja';
 import { BarraEditorial } from '@/editorial/NavEditorial';
 import { NavDesktopEditorial } from '@/editorial/NavEditorial';
 
@@ -7,7 +8,7 @@ export default function LojasLoading() {
     <div className="pageContainer">
       <header className="storeHeader">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-          <img src="/logo.png" alt="" className="headerLogo" />
+          <LogoLoja />
           <div style={{ minWidth: 0 }}>
             <p className="headerTitle">Caixas</p>
             <p className="headerSubtitle">Escolha a loja e a caixa</p>

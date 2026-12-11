@@ -122,7 +122,7 @@ export default function CaixaEditorialClient({
       {itens.length > 6 && (
         <div className="edCaixaBuscaCelular" style={{ marginBottom: '14px' }}>
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-            <FiSearch size={18} color="#8a8a93" style={{ position: 'absolute', left: '12px', pointerEvents: 'none' }} />
+            <FiSearch size={18} color="var(--text-dim)" style={{ position: 'absolute', left: '12px', pointerEvents: 'none' }} />
             <input
               type="search"
               value={busca}

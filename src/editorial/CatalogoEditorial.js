@@ -2,6 +2,7 @@
 
 import { Suspense, useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
+import LogoLoja from '@/components/LogoLoja';
 import { useSearchParams } from 'next/navigation';
 import CategoryTabs, { CATEGORIES } from '@/components/CategoryTabs';
 import CatalogFilters from '@/components/CatalogFilters';
@@ -137,7 +138,7 @@ function CatalogoCarregando() {
     <div className="pageContainer">
       <header className="storeHeader">
         <Link href="/" className="headerBrandLink" aria-label="Freelancer Discos — Página inicial">
-          <img src="/logo.png" alt="" className="headerLogo" />
+          <LogoLoja />
           <div style={{ minWidth: 0 }}>
             <h1 className="headerTitle">Freelancer Discos</h1>
             <p className="headerSubtitle">Vitrine do estoque</p>
@@ -515,7 +516,7 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
     <div className={`pageContainer ${className}`.trim()}>
       <header className="storeHeader">
         <Link href="/" onClick={irParaInicio} className="headerBrandLink" aria-label="Freelancer Discos — Página inicial">
-          <img src="/logo.png" alt="" className="headerLogo" />
+          <LogoLoja />
           <div style={{ minWidth: 0 }}>
             <h1 className="headerTitle">Freelancer Discos</h1>
             <p className="headerSubtitle">Vitrine do estoque</p>
@@ -634,7 +635,7 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
           style={{
             padding: '16px',
             backgroundColor: 'var(--bg-card)',
-            border: '1px solid #232328',
+            border: '1px solid var(--border)',
             borderRadius: '12px',
             color: 'var(--text-strong)',
             textAlign: 'center',

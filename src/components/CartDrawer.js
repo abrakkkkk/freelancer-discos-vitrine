@@ -322,7 +322,7 @@ export default function CartDrawer({
           <div
             style={{
               paddingTop: '12px',
-              borderTop: '1px solid #232328',
+              borderTop: '1px solid var(--border)',
               display: 'flex',
               flexDirection: 'column',
               gap: '12px',

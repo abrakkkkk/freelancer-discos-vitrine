@@ -568,7 +568,7 @@
   padding: 2px 4px;
   border-radius: var(--radius-pill);
   background-color: var(--accent);
-  color: var(--text-strong);
+  color: var(--on-accent);
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 800;
@@ -1525,11 +1525,11 @@ body:has(.productDetailDialog) .sacolaAviso {
   .edLatEscolhaAtiva:hover {
     border-color: var(--accent);
     background-color: var(--accent);
-    color: var(--text-strong);
+    color: var(--on-accent);
   }
 
   .edLatEscolhaAtiva .edPonto {
-    background-color: var(--text-strong) !important;
+    background-color: var(--on-accent) !important;
   }
 
   .edLatGrupoLoja .edLatEscolhas {
@@ -1562,7 +1562,7 @@ body:has(.productDetailDialog) .sacolaAviso {
   .edLatCaixaAtiva:hover {
     border-color: var(--accent);
     background-color: var(--accent);
-    color: var(--text-strong);
+    color: var(--on-accent);
   }
 
   .edNavDesktop {
@@ -1671,7 +1671,7 @@ body:has(.productDetailDialog) .sacolaAviso {
 
   .edPagina ::selection {
     background-color: var(--accent);
-    color: var(--text-strong);
+    color: var(--on-accent);
   }
 }
 
@@ -1686,7 +1686,7 @@ body:has(.productDetailDialog) .sacolaAviso {
   position: fixed;
   inset: 0;
   z-index: 1;
-  background-color: rgba(5, 5, 6, 0.82);
+  background-color: var(--backdrop-overlay);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   animation: cartFundoEntra 220ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -1832,7 +1832,7 @@ body:has(.productDetailDialog) .sacolaAviso {
   padding: 2px 7px;
   border-radius: var(--radius-etiqueta);
   background-color: var(--accent);
-  color: var(--text-strong);
+  color: var(--on-accent);
   font-family: var(--font-editorial), var(--font-title);
   font-size: 12px;
   font-weight: 700;
@@ -1875,7 +1875,7 @@ body:has(.productDetailDialog) .sacolaAviso {
   .fieldSelectActive {
     background-color: var(--accent);
     border-color: var(--accent);
-    color: var(--text-strong);
+    color: var(--on-accent);
   }
 
   .filtrosAtivos {
@@ -1898,7 +1898,7 @@ body:has(.productDetailDialog) .sacolaAviso {
     padding: 0 8px 0 12px;
     border-radius: var(--radius-pill);
     background-color: var(--accent);
-    color: var(--text-strong);
+    color: var(--on-accent);
     font-weight: 700;
   }
 
@@ -1933,7 +1933,7 @@ body:has(.productDetailDialog) .sacolaAviso {
   min-height: 36px;
   padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
   background-color: var(--accent);
-  color: var(--text-strong);
+  color: var(--on-accent);
   font-size: 12px;
   font-weight: 500;
 }
@@ -2107,7 +2107,7 @@ a.vlFaixaItem:focus-visible {
     padding: 2px 6px;
     border-radius: var(--radius-etiqueta);
     background-color: var(--badge-label);
-    color: var(--text-strong);
+    color: var(--on-accent);
     font-family: var(--font-editorial), var(--font-title);
     font-size: 12px;
     font-weight: 600;
@@ -2146,6 +2146,7 @@ a.vlFaixaItem:focus-visible {
   .edLinha:hover .botao--desktop-secundario:not(.botao--feito) {
     background-color: var(--accent);
     border-color: var(--accent);
+    color: var(--on-accent);
   }
 }
 
@@ -2225,15 +2226,15 @@ a.vlFaixaItem:focus-visible {
 
 /* Link "catálogo completo" na abertura: leva até a seção "Todo o estoque". */
 .vlAberturaLink {
-  color: #f06464;
+  color: var(--link-abertura);
   text-decoration: underline;
-  text-decoration-color: rgba(240, 100, 100, 0.55);
+  text-decoration-color: var(--link-abertura-sublinhado);
   text-underline-offset: 3px;
   transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 .vlAberturaLink:hover {
-  color: #f78b8b;
+  color: var(--link-abertura-hover);
   text-decoration-color: currentColor;
 }
 
@@ -2276,7 +2277,7 @@ a.vlFaixaItem:focus-visible {
   overflow: hidden;
   border-radius: var(--radius-capa);
   background-color: var(--bg-card);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-capa);
 }
 
 .vlPilhaCapa img {
@@ -2304,7 +2305,7 @@ a.vlFaixaItem:focus-visible {
   z-index: 2;
   width: 50%;
   transform: translate(-50%, -50%) rotate(-2deg);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--shadow-capa-destaque);
 }
 
 /* No desktop a pilha abre mais na horizontal: fecha o vão central sem aumentar a altura do hero. */
@@ -2457,7 +2458,7 @@ a.vlFaixaItem:focus-visible {
     padding: 2px 6px;
     border-radius: var(--radius-etiqueta);
     background-color: var(--badge-label);
-    color: var(--text-strong);
+    color: var(--on-accent);
     font-family: var(--font-editorial), var(--font-title);
     font-size: 12px;
     font-weight: 600;
@@ -2540,7 +2541,7 @@ a.vlFaixaItem:focus-visible {
   }
 
   .edInicioMobile .vlAberturaLink:active {
-    color: #f78b8b;
+    color: var(--link-abertura-hover);
   }
 }
 
@@ -2594,7 +2595,7 @@ a.vlFaixaItem:focus-visible {
 .edGeneroAtivo {
   border-color: var(--accent);
   background-color: var(--accent);
-  color: var(--text-strong);
+  color: var(--on-accent);
   font-weight: 600;
 }
 
@@ -2687,7 +2688,7 @@ a.vlFaixaItem:focus-visible {
   height: 56px;
   object-fit: cover;
   border-radius: var(--radius-capa);
-  box-shadow: -4px 0 10px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-md);
   background-color: var(--bg-card);
 }
 
@@ -2818,4 +2819,67 @@ a.vlFaixaItem:focus-visible {
   .rodapeLoja {
     max-width: 1320px;
   }
+}
+
+/* Alternância de tema (Sol/Lua) e logo adaptada ao tema claro */
+.logoTemaClaro {
+  display: none;
+}
+
+:root[data-theme='light'] .logoTemaEscuro {
+  display: none;
+}
+
+:root[data-theme='light'] .logoTemaClaro {
+  display: block;
+}
+
+.temaToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid var(--header-border);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--header-text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.temaToggleBtn:hover {
+  background-color: var(--header-btn-hover);
+  color: var(--header-text);
+  border-color: var(--border-hover);
+}
+
+.temaToggleBtn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.temaToggleMobile {
+  margin-left: auto;
+}
+
+@media (min-width: 1024px) {
+  .temaToggleMobile {
+    display: none;
+  }
+}
+
+/* No tema claro, a barra inferior mobile e foco acompanham a paleta clara */
+:root[data-theme='light'] .edBarra {
+  background-color: var(--bg-card);
+  border-top-color: var(--border);
+}
+
+:root[data-theme='light'] .edBarraItemAtivo {
+  color: var(--accent-texto);
+}
+
+:root[data-theme='light'] .edPagina {
+  --border-focus: #8b1e1e;
 }

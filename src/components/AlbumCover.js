@@ -112,7 +112,7 @@ export default function AlbumCover({
         aspectRatio: '1 / 1',
         borderRadius: 'var(--radius-capa)',
         overflow: 'hidden',
-        backgroundColor: '#1c1c21',
+        backgroundColor: 'var(--capa-vazia-bg)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -127,8 +127,8 @@ export default function AlbumCover({
         aspectRatio: '1 / 1',
         borderRadius: 'var(--radius-capa)',
         overflow: 'hidden',
-        backgroundColor: 'var(--bg-input)',
-        border: '1px solid #26262e',
+        backgroundColor: 'var(--capa-vazia-bg)',
+        border: '1px solid var(--capa-vazia-borda)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -137,7 +137,7 @@ export default function AlbumCover({
       };
 
   const iconSize = fluid ? 52 : Math.round(size * 0.46);
-  const iconColor = '#52525b';
+  const iconColor = 'var(--capa-vazia-icone)';
   const formatLabel = FORMAT_TAG[tipo] || 'LP';
 
   const renderIcon = () => {
