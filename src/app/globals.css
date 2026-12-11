@@ -109,8 +109,8 @@
   --bg-modal: #ffffff;
   --bg-overlay: #050506;
 
-  --border: #dadade;
-  --border-light: #c4c4cc;
+  --border: #d2d2d8;
+  --border-light: #bdbdc6;
   --border-hover: #71717a;
   --border-focus: #8b1e1e;
 
@@ -163,7 +163,7 @@
   --header-btn-hover: #e4e4e7;
 
   --pattern-color: #09090b;
-  --pattern-opacity: 0.075;
+  --pattern-opacity: 0.055;
 
   --shadow-md: 0 4px 14px rgba(9, 9, 11, 0.14);
   --shadow-drawer: 0 -8px 28px rgba(9, 9, 11, 0.18);
@@ -1344,7 +1344,7 @@ input[type='search']::-webkit-search-cancel-button {
 
 .faixasLadoNome {
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-light);
   font-family: var(--font-title);
   font-size: 14px;
   font-weight: 600;
