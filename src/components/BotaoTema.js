@@ -5,9 +5,18 @@ import { FiMoon, FiSun } from 'react-icons/fi';
 
 const STORAGE_KEY = 'freelancer-tema';
 
-function lerTemaAtual() {
-  if (typeof document === 'undefined') return 'dark';
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+function lerTemaPreferido() {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    const salvo = localStorage.getItem(STORAGE_KEY);
+    if (salvo === 'light' || salvo === 'dark') return salvo;
+  } catch {
+    // Ignora erro de armazenamento em modo privado restrito.
+  }
+  if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: light)').matches) {
+    return 'light';
+  }
+  return 'dark';
 }
 
 function atualizarMetaThemeColor(tema) {
@@ -18,7 +27,7 @@ function atualizarMetaThemeColor(tema) {
 }
 
 export function aplicarTema(tema, persistir = false) {
-  document.documentElement.dataset.theme = tema;
+  document.documentElement.setAttribute('data-theme', tema);
   if (persistir) {
     try {
       localStorage.setItem(STORAGE_KEY, tema);
@@ -35,18 +44,34 @@ export default function BotaoTema({ className = '' }) {
   const [montado, setMontado] = useState(false);
 
   useEffect(() => {
-    setTema(lerTemaAtual());
+    // Reaplica a preferência salva após a hidratação do React para impedir que data-theme se perca no reload.
+    const inicial = lerTemaPreferido();
+    if (document.documentElement.getAttribute('data-theme') !== inicial) {
+      document.documentElement.setAttribute('data-theme', inicial);
+    }
+    atualizarMetaThemeColor(inicial);
+    setTema(inicial);
     setMontado(true);
 
     const aoMudar = (e) => {
       if (e?.detail === 'light' || e?.detail === 'dark') {
         setTema(e.detail);
       } else {
-        setTema(lerTemaAtual());
+        setTema(lerTemaPreferido());
       }
     };
 
-    const media = window.matchMedia('(prefers-color-scheme: light)');
+    const aoMudarStorage = (e) => {
+      if (e.key !== STORAGE_KEY) return;
+      const proximo = lerTemaPreferido();
+      document.documentElement.setAttribute('data-theme', proximo);
+      atualizarMetaThemeColor(proximo);
+      setTema(proximo);
+    };
+
+    const media = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: light)')
+      : null;
     const aoMudarSistema = (e) => {
       try {
         if (localStorage.getItem(STORAGE_KEY)) return;
@@ -57,10 +82,12 @@ export default function BotaoTema({ className = '' }) {
     };
 
     window.addEventListener('freelancer-tema-mudou', aoMudar);
-    media.addEventListener('change', aoMudarSistema);
+    window.addEventListener('storage', aoMudarStorage);
+    media?.addEventListener?.('change', aoMudarSistema);
     return () => {
       window.removeEventListener('freelancer-tema-mudou', aoMudar);
-      media.removeEventListener('change', aoMudarSistema);
+      window.removeEventListener('storage', aoMudarStorage);
+      media?.removeEventListener?.('change', aoMudarSistema);
     };
   }, []);
 
