@@ -14,6 +14,7 @@ export async function GET(request) {
     .select('faixas')
     .eq('id', id)
     .eq('deletado', false)
+    .eq('ativo', true)
     .maybeSingle();
 
   if (error) return Response.json(SEM_FAIXAS, { status: 503, headers: { 'Cache-Control': 'no-store' } });

@@ -1,7 +1,10 @@
 import { timingSafeEqual } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
-import { isValidCategory } from '@/services/catalogService';
+import { isValidCategory, limparCachesCatalogo } from '@/services/catalogService';
+import { limparCacheCaixas } from '@/services/caixaService';
+import { limparCacheVitrine } from '@/services/vitrineService';
+import { limparCacheDestaques } from '@/services/destaquesService';
 import { preencherCapasDosItens } from '@/services/capasService';
 import { preencherFaixasDosDiscos } from '@/services/faixasService';
 
@@ -32,6 +35,11 @@ export async function POST(request) {
   const ids = [...new Set((Array.isArray(corpo.ids) ? corpo.ids : [])
     .map(Number)
     .filter((id) => Number.isInteger(id) && id > 0))].slice(0, MAX_IDS);
+
+  limparCachesCatalogo();
+  limparCacheCaixas();
+  limparCacheVitrine();
+  limparCacheDestaques();
 
   ids.forEach((id) => revalidatePath(`/disco/${categoria}/${id}`));
   revalidatePath('/lojas', 'layout');

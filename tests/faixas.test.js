@@ -35,6 +35,18 @@ describe('agruparPorLado', () => {
   it('vinil de um lado só: sem título', () => {
     expect(nomes(agruparPorLado([f('A1'), f('A2')]))).toEqual(['']);
   });
+
+  it('posições textuais ("Bonus 1", "Side A", "Video") não viram lados falsos', () => {
+    const grupos = agruparPorLado([f('Bonus 1'), f('Video')]);
+    expect(nomes(grupos)).toEqual(['']);
+    expect(grupos[0].faixas.map((x) => x.numero)).toEqual(['1', '2']);
+  });
+
+  it('sub-faixas como A1a continuam agrupadas no Lado A', () => {
+    const grupos = agruparPorLado([f('A1a'), f('A1b'), f('B1')]);
+    expect(nomes(grupos)).toEqual(['Lado A', 'Lado B']);
+    expect(grupos[0].faixas.map((x) => x.numero)).toEqual(['1a', '1b']);
+  });
 });
 
 describe('faixasDoItem', () => {

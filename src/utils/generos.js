@@ -102,7 +102,7 @@ estilos(2, 'metal', [
   'Heavy Metal', 'Thrash', 'Death Metal', 'Black Metal', 'Speed Metal', 'Power Metal', 'Doom Metal', 'Sludge Metal',
   'Nu Metal', 'Grindcore', 'Industrial Metal', 'Stoner Rock', 'Neo-Classical Metal', 'Alternative Metal', 'Funk Metal',
 ]);
-estilos(2, 'rock-and-roll', ['Rockabilly', 'Doo Wop', 'Twist', 'Psychobilly']);
+estilos(2, 'rock-and-roll', ['Rockabilly', 'Twist', 'Psychobilly']);
 estilos(1, 'metal', ['Hard Rock']);
 estilos(2, 'reggae', ['Reggae', 'Roots Reggae', 'Dub', 'Ska', 'Rocksteady', 'Dancehall', 'Ragga', 'Reggae-Pop', 'Lovers Rock']);
 estilos(2, 'disco', ['Disco', 'Italo-Disco', 'Euro-Disco', 'Hi NRG']);

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import AlbumCover from './AlbumCover';
-import { formatCaixa } from '@/utils/stringUtils';
 import Localizacao from './Localizacao';
 import Botao from './Botao';
 import { generateWhatsAppUrl, getCartItemKey } from '@/utils/cartUtils';
@@ -33,15 +32,27 @@ export default function CartDrawer({
   // Última remoção, com a sacola anterior, para o botão "Desfazer".
   const [desfazer, setDesfazer] = useState(null);
   const panelRef = useRef(null);
+  const validacaoAbortRef = useRef(null);
+  const itensRef = useRef(itens);
+  const nomeRef = useRef(nome);
+  const bairroRef = useRef(bairro);
+  itensRef.current = itens;
+  nomeRef.current = nome;
+  bairroRef.current = bairro;
   useModalDialog(isOpen, onClose, panelRef);
 
-  // Avisos valem só enquanto a sacola está aberta.
+  // Avisos valem só enquanto a sacola está aberta; fechar cancela validação em curso.
   useEffect(() => {
     if (!isOpen) {
+      validacaoAbortRef.current?.abort();
+      validacaoAbortRef.current = null;
+      setValidando(false);
       setDesfazer(null);
       setFeedback(null);
     }
   }, [isOpen]);
+
+  useEffect(() => () => validacaoAbortRef.current?.abort(), []);
 
   if (!isOpen) return null;
 
@@ -52,6 +63,7 @@ export default function CartDrawer({
   };
 
   const handleLimpar = () => {
+    if (validando) return;
     const qtd = itens.length;
     removerComDesfazer(
       `${qtd} ${qtd === 1 ? 'item removido' : 'itens removidos'} da sacola.`,
@@ -60,6 +72,7 @@ export default function CartDrawer({
   };
 
   const handleRemover = (item, itemKey) => {
+    if (validando) return;
     removerComDesfazer(`"${item.titulo}" saiu da sacola.`, () => onRemoveItem && onRemoveItem(itemKey));
   };
 
@@ -92,20 +105,34 @@ export default function CartDrawer({
     setValidando(true);
     setFeedback(null);
 
+    const fecharController = new AbortController();
+    validacaoAbortRef.current = fecharController;
+    const timeoutController = new AbortController();
+    const timer = setTimeout(() => timeoutController.abort(), 5000);
+    const onFecharAbort = () => timeoutController.abort();
+    fecharController.signal.addEventListener('abort', onFecharAbort, { once: true });
+
     try {
       const res = await fetch('/api/sacola/validar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          itens: itens.map((i) => ({ id: i.id, categoria: i.categoria || 'discos' })),
+          itens: itensRef.current.map((i) => ({ id: i.id, categoria: i.categoria || 'discos' })),
         }),
         // Se o estoque não responder logo, segue para o WhatsApp sem remover nada
         // (a disponibilidade é confirmada lá).
-        signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(5000) : undefined,
+        signal: timeoutController.signal,
       });
+
+      if (fecharController.signal.aborted) return;
+
+      const itensAtuais = itensRef.current;
+      if (itensAtuais.length === 0) return;
 
       if (res.ok) {
         const data = await res.json();
+        if (fecharController.signal.aborted) return;
+
         const indisponiveisKeys = new Set(data.indisponiveisKeys || []);
         const indisponiveisIds = new Set(data.indisponiveis || []);
 
@@ -117,31 +144,41 @@ export default function CartDrawer({
             indisponiveisKeys.size > 0
               ? !indisponiveisKeys.has(getCartItemKey(i))
               : !indisponiveisIds.has(i.id);
-          const restantes = itens.filter(disponivel);
-          const removidos = itens.filter((i) => !disponivel(i));
-          if (onReplaceCart) onReplaceCart(restantes);
+          const restantes = itensAtuais.filter(disponivel);
+          const removidos = itensAtuais.filter((i) => !disponivel(i));
+          if (removidos.length > 0) {
+            if (onReplaceCart) onReplaceCart(restantes);
 
-          // O aviso fica até o cliente fechar: ele precisa saber quais discos saíram.
-          setDesfazer(null);
-          setFeedback({
-            tipo: 'aviso',
-            texto:
-              removidos.length === 1
-                ? 'Este item não está mais disponível e saiu da sacola:'
-                : `Estes ${removidos.length} itens não estão mais disponíveis e saíram da sacola:`,
-            titulos: removidos.map((i) => [i.artista, i.titulo].filter(Boolean).join(' - ')),
-          });
-          setValidando(false);
-          return;
+            // O aviso fica até o cliente fechar: ele precisa saber quais discos saíram.
+            setDesfazer(null);
+            setFeedback({
+              tipo: 'aviso',
+              texto:
+                removidos.length === 1
+                  ? 'Este item não está mais disponível e saiu da sacola:'
+                  : `Estes ${removidos.length} itens não estão mais disponíveis e saíram da sacola:`,
+              titulos: removidos.map((i) => [i.artista, i.titulo].filter(Boolean).join(' - ')),
+            });
+            return;
+          }
         }
       }
 
-      abrirWhatsApp(generateWhatsAppUrl(itens, nome, bairro));
+      abrirWhatsApp(generateWhatsAppUrl(itensAtuais, nomeRef.current, bairroRef.current));
     } catch (err) {
+      if (fecharController.signal.aborted) return;
       console.error('Erro ao validar sacola:', err);
-      abrirWhatsApp(generateWhatsAppUrl(itens, nome, bairro));
+      const itensAtuais = itensRef.current;
+      if (itensAtuais.length > 0) {
+        abrirWhatsApp(generateWhatsAppUrl(itensAtuais, nomeRef.current, bairroRef.current));
+      }
     } finally {
-      setValidando(false);
+      clearTimeout(timer);
+      fecharController.signal.removeEventListener('abort', onFecharAbort);
+      if (validacaoAbortRef.current === fecharController) {
+        validacaoAbortRef.current = null;
+        setValidando(false);
+      }
     }
   };
 
@@ -167,7 +204,7 @@ export default function CartDrawer({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {itens.length > 1 && onClearCart && (
-              <Botao onClick={handleLimpar}>Limpar</Botao>
+              <Botao onClick={handleLimpar} disabled={validando}>Limpar</Botao>
             )}
 
             <Botao icone onClick={onClose} aria-label="Fechar sacola">
@@ -238,7 +275,6 @@ export default function CartDrawer({
                 style: 'currency',
                 currency: 'BRL',
               });
-              const rotuloCaixa = formatCaixa(item.caixa, item.loja);
               const itemKey = getCartItemKey(item);
               const fmtTag = FORMAT_SHORT[item.categoria] || 'LP';
 
@@ -269,6 +305,7 @@ export default function CartDrawer({
                     <Botao
                       variante="perigo"
                       icone
+                      disabled={validando}
                       onClick={() => handleRemover(item, itemKey)}
                       aria-label={`Remover ${item.titulo} da sacola`}
                     >

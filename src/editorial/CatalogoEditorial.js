@@ -13,7 +13,6 @@ import ProductDetailSheet from '@/components/ProductDetailSheet';
 import CatalogPagination from '@/components/CatalogPagination';
 import { BarraEditorial, NavDesktopEditorial } from './NavEditorial';
 import { useCart } from '@/components/CartProvider';
-import { getCartItemKey } from '@/utils/cartUtils';
 import { ESTADO_PADRAO, lerEstadoDaUrl, montarQueryDoEstado } from '@/utils/catalogUrl';
 import Botao from '@/components/Botao';
 import BuscaTopo from './BuscaTopo';
@@ -34,7 +33,10 @@ function buildCatalogCacheKey({ categoria, pagina, loja, caixa, genero = '', bus
 let contagemGenerosPromessa = null;
 function carregarContagemGeneros() {
   contagemGenerosPromessa ??= fetch('/api/generos')
-    .then((r) => (r.ok ? r.json() : { contagem: {} }))
+    .then((r) => {
+      if (!r.ok) throw new Error('Falha ao carregar gêneros');
+      return r.json();
+    })
     .then((d) => d.contagem || {})
     .catch(() => {
       contagemGenerosPromessa = null;

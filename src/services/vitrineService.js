@@ -6,6 +6,10 @@ const POR_PRATELEIRA = 6;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 let cache = null;
 
+export function limparCacheVitrine() {
+  cache = null;
+}
+
 const ativosComCapa = () =>
   supabaseServer
     .from('discos')

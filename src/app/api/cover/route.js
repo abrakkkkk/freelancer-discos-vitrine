@@ -63,6 +63,7 @@ function agendarGravacaoEmDisco() {
 }
 
 const SEM_CAPA = { cover: null, thumb: null };
+const CAPA_CACHE = 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
 // Capa não achada: a CDN guarda pelo mesmo prazo do cache negativo (6 h), em vez de cada
 // visita chamar a função e o Discogs de novo.
 const SEM_CAPA_CACHE = 'public, max-age=600, s-maxage=21600';
@@ -111,28 +112,31 @@ export async function GET(request) {
     return Response.json(SEM_CAPA);
   }
 
+  // Exige item existente no banco para evitar abuso da cota do Discogs/iTunes com textos arbitrários.
   const item = id ? await lerItem(categoria, id) : null;
-  if (item?.capa_url) {
-    return Response.json({ cover: item.capa_url, thumb: item.capa_url });
+  if (!item) {
+    return Response.json(SEM_CAPA, { status: 404, headers: { 'Cache-Control': 'no-store' } });
   }
-  if (item) {
-    artista = String(item.artista || '').trim();
-    titulo = String(item.titulo || '').trim();
-    const anoItem = String(item.ano ?? '').trim();
-    ano = /^\d{4}$/.test(anoItem) ? anoItem : '';
+  if (item.capa_url) {
+    return Response.json(
+      { cover: item.capa_url, thumb: item.capa_url },
+      { headers: { 'Cache-Control': CAPA_CACHE } }
+    );
   }
+  artista = String(item.artista || '').trim();
+  titulo = String(item.titulo || '').trim();
+  const anoItem = String(item.ano ?? '').trim();
+  ano = /^\d{4}$/.test(anoItem) ? anoItem : '';
   if (!titulo) return Response.json(SEM_CAPA);
 
   const key = ['v2', categoria, normalizeText(artista), normalizeText(titulo), ano].join('|');
 
   const emCache = lerCache(key);
   if (emCache) {
-    if (item && emCache.cover) await gravarCapa(categoria, id, emCache.cover);
+    if (emCache.cover) await gravarCapa(categoria, id, emCache.cover);
     return Response.json(emCache.cover ? emCache : SEM_CAPA, {
       headers: {
-        'Cache-Control': emCache.cover
-          ? 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400'
-          : SEM_CAPA_CACHE,
+        'Cache-Control': emCache.cover ? CAPA_CACHE : SEM_CAPA_CACHE,
         'X-Cache': 'HIT',
       },
     });
@@ -154,7 +158,7 @@ export async function GET(request) {
   }
 
   const entrada = await emAndamento.get(key);
-  const restante = getDiscogsRestante();
+  const restante = process.env.NODE_ENV !== 'production' ? getDiscogsRestante() : null;
   const headerRestante = restante === null ? {} : { 'X-Discogs-Restante': String(restante) };
 
   // Busca que falhou (limite do Discogs, fora do ar): a CDN segura 10 min para cada visita
@@ -163,7 +167,7 @@ export async function GET(request) {
     return Response.json(SEM_CAPA, { headers: { 'Cache-Control': FALHA_CACHE, ...headerRestante } });
   }
 
-  if (item && entrada.cover) await gravarCapa(categoria, id, entrada.cover);
+  if (entrada.cover) await gravarCapa(categoria, id, entrada.cover);
 
   if (!entrada.cover) {
     return Response.json(SEM_CAPA, {
@@ -173,7 +177,7 @@ export async function GET(request) {
 
   return Response.json(entrada, {
     headers: {
-      'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400',
+      'Cache-Control': CAPA_CACHE,
       'X-Cache': 'MISS',
       ...headerRestante,
     },

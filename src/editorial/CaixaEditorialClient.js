@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FiChevronLeft, FiChevronRight, FiSearch, FiX } from 'react-icons/fi';
 import ProductDetailSheet from '@/components/ProductDetailSheet';
 import { useCart } from '@/components/CartProvider';
+import { removeAcentos } from '@/utils/stringUtils';
 import ListaEditorial, { agruparPorLetra, idLetra } from './ListaEditorial';
 import { BarraEditorial } from './NavEditorial';
 
@@ -48,10 +49,10 @@ export default function CaixaEditorialClient({
   const handleAdd = (item) => adicionar({ ...item, categoria: item.categoria || 'discos' });
 
   const filtrados = useMemo(() => {
-    const termo = busca.trim().toLowerCase();
+    const termo = removeAcentos(busca.trim());
     if (!termo) return itens;
     return itens.filter((i) =>
-      `${i.artista || ''} ${i.titulo || ''} ${i.observacao || ''} ${i.ano || ''}`.toLowerCase().includes(termo)
+      removeAcentos(`${i.artista || ''} ${i.titulo || ''} ${i.observacao || ''} ${i.ano || ''}`).includes(termo)
     );
   }, [itens, busca]);
 

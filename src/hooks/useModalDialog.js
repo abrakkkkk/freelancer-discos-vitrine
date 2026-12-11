@@ -7,9 +7,10 @@ const FOCAVEIS =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // Contador compartilhado: com sacola e detalhe abertos juntos, a página só volta
-// a rolar quando o último fechar.
+// a rolar quando o último fechar. A pilha identifica o modal no topo.
 let modaisAbertos = 0;
 let overflowOriginal = '';
+const pilhaModais = [];
 
 /**
  * Comportamento de modal no celular e no teclado:
@@ -42,9 +43,15 @@ export function useModalDialog(isOpen, onClose, dialogRef) {
 
     dialogRef.current?.focus({ preventScroll: true });
 
+    const marca = `modal-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    pilhaModais.push(marca);
+
     const handleKeyDown = (e) => {
       const dialog = dialogRef.current;
-      if (!dialog || !dialog.contains(document.activeElement)) return;
+      if (!dialog) return;
+      const focoNoDialog = dialog.contains(document.activeElement);
+      const noTopo = pilhaModais[pilhaModais.length - 1] === marca;
+      if (!focoNoDialog && !noTopo) return;
       if (e.key === 'Escape') {
         e.stopPropagation();
         onCloseRef.current();
@@ -54,10 +61,16 @@ export function useModalDialog(isOpen, onClose, dialogRef) {
       const focaveis = [...dialog.querySelectorAll(FOCAVEIS)];
       if (focaveis.length === 0) {
         e.preventDefault();
+        dialog.focus({ preventScroll: true });
         return;
       }
       const primeiro = focaveis[0];
       const ultimo = focaveis[focaveis.length - 1];
+      if (!focoNoDialog) {
+        e.preventDefault();
+        (e.shiftKey ? ultimo : primeiro).focus();
+        return;
+      }
       if (e.shiftKey && (document.activeElement === primeiro || document.activeElement === dialog)) {
         e.preventDefault();
         ultimo.focus();
@@ -69,7 +82,6 @@ export function useModalDialog(isOpen, onClose, dialogRef) {
 
     // Entrada própria no histórico: o "voltar" fecha o modal em vez de sair da página.
     // O estado do Next é preservado (spread) para o roteador continuar funcionando.
-    const marca = `modal-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     window.history.pushState({ ...window.history.state, __modal: marca }, '');
     let fechadoPeloVoltar = false;
     const handlePopState = () => {
@@ -85,6 +97,9 @@ export function useModalDialog(isOpen, onClose, dialogRef) {
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('popstate', handlePopState);
+
+      const idxPilha = pilhaModais.lastIndexOf(marca);
+      if (idxPilha >= 0) pilhaModais.splice(idxPilha, 1);
 
       modaisAbertos--;
       if (modaisAbertos === 0) document.body.style.overflow = overflowOriginal;

@@ -118,9 +118,21 @@ async function buscarItunes(item) {
  */
 export async function findCover(item, categoria) {
   if (!item?.titulo) return null;
-  const encontrada = BUSCA_UNICA
-    ? await buscarDiscogs(item, categoria)
-    : (await buscarDiscogs(item, categoria)) || (await buscarItunes(item));
+  let encontrada = null;
+  let erroDiscogs = null;
+  try {
+    encontrada = await buscarDiscogs(item, categoria);
+  } catch (err) {
+    erroDiscogs = err;
+  }
+  if (!encontrada && !BUSCA_UNICA) {
+    try {
+      encontrada = await buscarItunes(item);
+    } catch (err) {
+      if (!erroDiscogs) throw err;
+    }
+  }
+  if (!encontrada && erroDiscogs) throw erroDiscogs;
   if (!encontrada) return null;
   const { cover, thumb, origem, ref, score, artista, titulo } = encontrada;
   return { cover, thumb, origem, ref, score: Math.round(score * 1000) / 1000, match: `${artista} - ${titulo}` };

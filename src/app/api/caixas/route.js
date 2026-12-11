@@ -3,10 +3,16 @@ import { caixaService } from '@/services/caixaService';
 
 export const dynamic = 'force-dynamic';
 
+const LOJAS_VALIDAS = new Set(['', 'Loja 1', 'Loja 2']);
+
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
-    const loja = searchParams.get('loja') || '';
+    const loja = (searchParams.get('loja') || '').trim();
+
+    if (!LOJAS_VALIDAS.has(loja)) {
+      return NextResponse.json({ error: 'Loja inválida' }, { status: 400 });
+    }
 
     const caixas = await caixaService.getCaixasComContagem(loja);
     // Mesmo prazo do cache de contagem em memória (60 s): a CDN responde no lugar da função.

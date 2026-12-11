@@ -28,7 +28,7 @@ function agrupar(itens) {
     const chave = `${lojaCanon}|${chaveCaixa(item.caixa, lojaCanon)}`;
     const ultimo = grupos[grupos.length - 1];
     if (ultimo && ultimo.chave === chave) ultimo.itens.push(item);
-    else grupos.push({ chave, loja: item.loja, caixa: item.caixa, itens: [item] });
+    else grupos.push({ chave, loja: lojaCanon, caixa: item.caixa, itens: [item] });
   }
   return grupos;
 }
@@ -86,7 +86,7 @@ function CabecalhoCaixa({ loja, caixa, itens }) {
 function Linha({ item, categoria, mostrarCaixa, naSacola, onAdicionar, onAbrir }) {
   const selo = extractRecordLabel(item.observacao);
   const ano = item.ano && String(item.ano) !== 'null' ? String(item.ano).trim() : '';
-  const seloCapa = seloDoItem(item);
+  const seloCapa = seloDoItem(item, categoria);
   const rotuloCaixa = formatCaixa(item.caixa, item.loja);
 
   const router = useRouter();
@@ -119,7 +119,14 @@ function Linha({ item, categoria, mostrarCaixa, naSacola, onAdicionar, onAbrir }
         fluid
         tipo={categoria}
       />
-      {seloCapa && <span className="edSeloCapa" aria-hidden="true">{seloCapa}</span>}
+      {seloCapa && (
+        <span
+          className={`edSeloCapa${seloCapa === 'Novo' ? ' edSeloCapa--novo' : ''}`}
+          aria-hidden="true"
+        >
+          {seloCapa}
+        </span>
+      )}
 
       <div className="edTexto">
         {item.artista && <span className="edArtista">{item.artista}</span>}

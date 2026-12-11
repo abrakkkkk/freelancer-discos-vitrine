@@ -8,7 +8,7 @@ export function faixasDoItem(item) {
 // "A1", "B" (vinil) -> Lado A; "2-3" (CD duplo) -> Disco 2; "1", "" (CD) -> sem grupo.
 function grupoDaPosicao(posicao) {
   const p = String(posicao || '').trim();
-  const lado = p.match(/^([A-Z])(\d*)/i);
+  const lado = p.match(/^([A-Z])(\d*[a-z]?)$/i);
   if (lado) return { chave: `L${lado[1].toUpperCase()}`, nome: `Lado ${lado[1].toUpperCase()}`, numero: lado[2] };
   const disco = p.match(/^(\d+)[-.](\d+)$/);
   if (disco) return { chave: `D${disco[1]}`, nome: `Disco ${disco[1]}`, numero: disco[2] };

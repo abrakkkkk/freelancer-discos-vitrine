@@ -17,8 +17,11 @@ export async function consultar(url, headers, tentativas = 5) {
   for (let tentativa = 1; tentativa <= tentativas; tentativa++) {
     const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000), cache: 'no-store' }).catch(() => null);
     if (res?.ok) {
-      const restante = Number(res.headers.get('x-discogs-ratelimit-remaining'));
-      if (Number.isFinite(restante) && restante < 5) await sleep(3000);
+      const headerRestante = res.headers.get('x-discogs-ratelimit-remaining');
+      if (headerRestante !== null) {
+        const restante = Number(headerRestante);
+        if (Number.isFinite(restante) && restante < 5) await sleep(3000);
+      }
       return res.json();
     }
     if (res && res.status === 404) return null;

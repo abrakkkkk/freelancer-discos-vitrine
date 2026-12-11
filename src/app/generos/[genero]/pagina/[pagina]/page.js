@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import PaginaGenero, { metadadosDoGenero } from '@/editorial/PaginaGenero';
+import { ehGeneroValido } from '@/utils/generos';
 
 export const revalidate = 3600;
 
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }) {
 export default async function GeneroPaginadoPage({ params }) {
   const { genero, pagina } = await params;
   const num = parsePagina(pagina);
-  if (!num) notFound();
+  if (!num || !ehGeneroValido(genero)) notFound();
   if (num === 1) redirect(`/generos/${genero}`);
   return <PaginaGenero generoId={genero} pagina={num} />;
 }

@@ -60,11 +60,6 @@
   color: var(--text-muted);
 }
 
-.edCaixaTrecho {
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
 .edCaixaLink {
   margin-left: auto;
   align-self: center;
@@ -112,7 +107,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 30px;
+  min-width: 36px;
   height: 44px;
   font-family: var(--font-editorial), var(--font-title);
   font-size: 16px;
@@ -583,7 +578,6 @@
 
 /* Detalhe do disco e sacola são montados fora de .edPagina, por isso o body:has(). */
 body:has(.edPagina) .productDetailDialog h2,
-body:has(.edPagina) .sheetLocalCaixa,
 body:has(.edPagina) .cartDrawerPanel h2,
 body:has(.edPagina) .sacolaAvisoTexto strong {
   font-family: var(--font-editorial), var(--font-title);
@@ -597,11 +591,6 @@ body:has(.edPagina) .productDetailDialog h2 {
 
 /* Só o título do disco em caixa alta; "Sua Sacola" mantém a grafia. */
 body:has(.edPagina) .productDetailDialog h2 {
-  text-transform: uppercase;
-}
-
-body:has(.edPagina) .sheetLocalCaixa {
-  font-size: 28px;
   text-transform: uppercase;
 }
 
@@ -694,7 +683,8 @@ body:has(.productDetailDialog) .sacolaAviso {
 .edPaginaCompartilhar {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: calc(100dvh - 36px);
+  padding-bottom: calc(var(--bottom-nav-height) + 24px);
 }
 
 .edCompartilhar {
@@ -2126,6 +2116,10 @@ a.vlFaixaItem:focus-visible {
     pointer-events: none;
   }
 
+  .edSeloCapa.edSeloCapa--novo {
+    background-color: var(--badge-success);
+  }
+
   .edAcao {
     flex-wrap: wrap;
   }
@@ -2472,6 +2466,12 @@ a.vlFaixaItem:focus-visible {
     pointer-events: none;
   }
 
+  .edInicioMobile .edSeloCapa--novo,
+  .edPrateleiraPagina .edSeloCapa--novo,
+  .edCaixaPagina .edSeloCapa--novo {
+    background-color: var(--badge-success);
+  }
+
   .edInicioMobile .edMetaSelo,
   .edPrateleiraPagina .edMetaSelo,
   .edCaixaPagina .edMetaSelo {
@@ -2553,9 +2553,11 @@ a.vlFaixaItem:focus-visible {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 4px 0;
+  padding: 4px 24px 4px 0;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
 }
 
 .edGenerosLinha::-webkit-scrollbar {

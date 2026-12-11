@@ -21,6 +21,7 @@ export default function AlbumCover({
   size = 80,
   fluid = false,
   tipo = 'discos',
+  priority = false,
 }) {
   const disableCovers = tipo === 'dvds' || tipo === 'vhs';
   const [resolvedUrl, setResolvedUrl] = useState(disableCovers ? null : capaUrl || null);
@@ -159,7 +160,8 @@ export default function AlbumCover({
         <img
           src={resolvedUrl}
           alt={`${artista ? `${artista} - ` : ''}${titulo || 'Capa'}`}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
           style={{
             position: 'absolute',
             inset: 0,

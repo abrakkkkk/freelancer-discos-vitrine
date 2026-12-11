@@ -9,6 +9,5 @@ export default function robots() {
       disallow: '/api/',
     },
     sitemap: `${SITE}/sitemap.xml`,
-    host: SITE,
   };
 }

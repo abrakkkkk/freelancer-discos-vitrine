@@ -9,6 +9,10 @@ const POR_LOJA = 5;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 let cache = null;
 
+export function limparCacheDestaques() {
+  cache = null;
+}
+
 /** Retorna { 'Loja 1': [disco, ...], 'Loja 2': [...] } na ordem de fama do ranking. */
 export async function getDestaquesPorLoja() {
   if (cache && cache.expiresAt > Date.now()) return cache.data;

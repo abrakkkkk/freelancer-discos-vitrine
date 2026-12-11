@@ -20,7 +20,12 @@ export function formatCaixa(caixa, loja) {
   if (str.toLowerCase().startsWith('caixa ')) {
     const matchCaixaB = str.match(/^caixa\s*(\d+)\s*b$/i);
     if (matchCaixaB) {
-      return `Caixa ${matchCaixaB[1]}B`;
+      return `Caixa ${Number.parseInt(matchCaixaB[1], 10)}B`;
+    }
+    const matchCaixaNum = str.match(/^caixa\s*(\d+)$/i);
+    if (matchCaixaNum) {
+      const n = Number.parseInt(matchCaixaNum[1], 10);
+      return loja === 'Loja 2' ? `Caixa ${n}B` : `Caixa ${n}`;
     }
     return str;
   }

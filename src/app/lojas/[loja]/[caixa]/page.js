@@ -60,43 +60,49 @@ export default async function CaixaDetalhePage({ params }) {
 
   let todosItens = [];
 
-  if (supabaseServer) {
-    const tabelas = [
-      { id: 'discos', temArtista: true },
-      { id: 'cds', temArtista: true },
-      { id: 'dvds', temArtista: false },
-      { id: 'vhs', temArtista: false },
-    ];
+  const tabelas = [
+    { id: 'discos', temArtista: true },
+    { id: 'cds', temArtista: true },
+    { id: 'dvds', temArtista: false },
+    { id: 'vhs', temArtista: false },
+  ];
 
-    const resultados = await Promise.all(
-      tabelas.map(async (tab) => {
-        let cols = 'id, titulo, preco, loja, caixa, ano, capa_url, observacao, condicoes';
-        if (tab.temArtista) cols += ', artista';
-        // Gêneros só nos LPs: a ficha do disco aberto aqui mostra igual à do catálogo.
-        if (tab.id === 'discos') cols += ', generos';
+  const [caixasComContagem, resultadosTabelas] = await Promise.all([
+    caixaService.getCaixasComContagem(nomeLoja),
+    supabaseServer
+      ? Promise.all(
+          tabelas.map(async (tab) => {
+            let cols = 'id, titulo, preco, loja, caixa, ano, capa_url, observacao, condicoes';
+            if (tab.temArtista) cols += ', artista';
+            // Gêneros só nos LPs: a ficha do disco aberto aqui mostra igual à do catálogo.
+            if (tab.id === 'discos') cols += ', generos';
 
-        let query = supabaseServer
-          .from(tab.id)
-          .select(cols)
-          .eq('deletado', false)
-          .eq('ativo', true)
-          .eq('loja', nomeLoja);
+            let query = supabaseServer
+              .from(tab.id)
+              .select(cols)
+              .eq('deletado', false)
+              .eq('ativo', true)
+              .eq('loja', nomeLoja);
 
-        query = aplicarFiltroCaixaNaQuery(query, caixaDecodificada, nomeLoja);
-        const { data, error } = await query.order('titulo');
+            query = aplicarFiltroCaixaNaQuery(query, caixaDecodificada, nomeLoja);
+            const { data, error } = await query.order('titulo');
 
-        // Erro do banco vai para lojas/error.js em vez de aparecer como "caixa vazia".
-        if (error) throw new Error(`Erro ao buscar itens de ${tab.id}: ${error.message}`);
-        return (data || []).map((d) => ({ ...d, categoria: tab.id }));
-      })
-    );
+            // Erro do banco vai para lojas/error.js em vez de aparecer como "caixa vazia".
+            if (error) throw new Error(`Erro ao buscar itens de ${tab.id}: ${error.message}`);
+            return (data || []).map((d) => ({ ...d, categoria: tab.id }));
+          })
+        )
+      : Promise.resolve([]),
+  ]);
+
+  if (resultadosTabelas.length > 0) {
     // Discos, CDs, DVDs e fitas juntos por título, a ordem do caixote.
     const comparador = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true, ignorePunctuation: true });
-    todosItens = resultados.flat().sort((a, b) => comparador.compare(a.titulo || '', b.titulo || ''));
+    todosItens = resultadosTabelas.flat().sort((a, b) => comparador.compare(a.titulo || '', b.titulo || ''));
   }
 
   const chaveAtual = chaveCaixa(caixaDecodificada, nomeLoja);
-  const caixasDaLoja = (await caixaService.getCaixasComContagem(nomeLoja)).filter((c) => c.loja === nomeLoja);
+  const caixasDaLoja = caixasComContagem.filter((c) => c.loja === nomeLoja);
   const indiceAtual = caixasDaLoja.findIndex((c) => c.caixa === chaveAtual);
   const vizinha = (c) => c && { rotulo: formatCaixa(c.caixa, nomeLoja), href: hrefDaCaixa(nomeLoja, c.caixa) };
   const anterior = indiceAtual > 0 ? vizinha(caixasDaLoja[indiceAtual - 1]) : null;
@@ -110,6 +116,7 @@ export default async function CaixaDetalhePage({ params }) {
   }
 
   const rotuloCaixa = formatCaixa(caixaDecodificada, nomeLoja);
+  const caminhoCanonico = hrefDaCaixa(nomeLoja, caixaDecodificada) || `/lojas/${lojaSlug}/${caixaParam}`;
 
   return (
     <div className="pageContainer">
@@ -118,7 +125,7 @@ export default async function CaixaDetalhePage({ params }) {
           ['Início', '/'],
           ['Caixas', '/lojas'],
           [nomeLoja, `/lojas/${lojaSlug}`],
-          [rotuloCaixa, `/lojas/${lojaSlug}/${caixaParam}`],
+          [rotuloCaixa, caminhoCanonico],
         ])}
       />
       <header className="storeHeader">

@@ -1,4 +1,5 @@
 // Dados estruturados (schema.org em JSON-LD) para o Google entender a loja e os discos.
+import { createElement } from 'react';
 import { hrefDaCaixa } from '@/utils/lojas';
 import { formatCaixa } from '@/utils/stringUtils';
 import { textoDoDisco } from '@/utils/textoDisco';
@@ -71,12 +72,6 @@ export function dadosDoSite() {
         url: SITE,
         inLanguage: 'pt-BR',
         publisher: { '@id': ORG_ID },
-        // Busca do catálogo: /?busca=termo
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: { '@type': 'EntryPoint', urlTemplate: `${SITE}/?busca={search_term_string}` },
-          'query-input': 'required name=search_term_string',
-        },
       },
     ],
   };
@@ -125,11 +120,14 @@ export function dadosDoDisco(item, categoria) {
   if (item.capa_url) produto.image = item.capa_url;
   if (item.artista) produto.brand = { '@type': 'Brand', name: item.artista };
   if (preco > 0) {
+    const temAvaria = Array.isArray(item.condicoes) && item.condicoes.length > 0;
+    const ehNovo = !temAvaria && /\b(lacrado|sealed)\b/i.test(String(item.observacao || ''));
     produto.offers = {
       '@type': 'Offer',
       price: preco.toFixed(2),
       priceCurrency: 'BRL',
       availability: 'https://schema.org/InStock',
+      itemCondition: ehNovo ? 'https://schema.org/NewCondition' : 'https://schema.org/UsedCondition',
       url: `${SITE}${caminho}`,
       seller: { '@id': ORG_ID, '@type': 'Organization', name: 'Freelancer Discos' },
     };
@@ -138,14 +136,27 @@ export function dadosDoDisco(item, categoria) {
   return [produto, trilha(passos)];
 }
 
-/** Escreve o JSON-LD na página. O "<" vira < para o texto nunca fechar o script. */
+const ESCAPE_JSON_LD = {
+  '<': '\\u003c',
+  '>': '\\u003e',
+  '&': '\\u0026',
+  '\u2028': '\\u2028',
+  '\u2029': '\\u2029',
+};
+
+/** Serializa JSON-LD com escape seguro para nunca fechar o bloco <script> nem quebrar JS. */
+export function serializarJsonLd(dados) {
+  return JSON.stringify(dados).replace(/[<>&\u2028\u2029]/g, (c) => ESCAPE_JSON_LD[c]);
+}
+
+/** Escreve o JSON-LD na página com escape seguro contra XSS. */
 export function JsonLd({ dados }) {
   const lista = Array.isArray(dados) ? dados : [dados];
-  return lista.map((d, i) => (
-    <script
-      key={i}
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(d).replace(/</g, '\u003c') }}
-    />
-  ));
+  return lista.map((d, i) =>
+    createElement('script', {
+      key: i,
+      type: 'application/ld+json',
+      dangerouslySetInnerHTML: { __html: serializarJsonLd(d) },
+    })
+  );
 }

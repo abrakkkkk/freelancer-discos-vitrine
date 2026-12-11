@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { faixasDoLancamento, soPrimeiraMidia, valorParaGravar } from '@/utils/faixasDiscogs';
+import { describe, expect, it, vi } from 'vitest';
+import { consultar, faixasDoLancamento, soPrimeiraMidia, valorParaGravar } from '@/utils/faixasDiscogs';
 
 const f = (posicao, titulo = posicao) => ({ posicao, titulo, duracao: '' });
 
@@ -38,5 +38,26 @@ describe('faixasDoLancamento', () => {
 describe('valorParaGravar', () => {
   it('marca disco não encontrado com lista vazia', () => {
     expect(valorParaGravar(null, '2026-11-19')).toEqual({ faixas: [], em: '2026-11-19' });
+  });
+});
+
+describe('consultar', () => {
+  it('não dorme 3s quando o header x-discogs-ratelimit-remaining está ausente', async () => {
+    const fetchOriginal = globalThis.fetch;
+    const setTimeoutSpy = vi.spyOn(globalThis, 'setTimeout');
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: new Headers(),
+      json: async () => ({ id: 123 }),
+    });
+    try {
+      const dados = await consultar('https://api.discogs.com/releases/123', {}, 1);
+      expect(dados).toEqual({ id: 123 });
+      const dormiu3s = setTimeoutSpy.mock.calls.some(([, ms]) => ms === 3000);
+      expect(dormiu3s).toBe(false);
+    } finally {
+      globalThis.fetch = fetchOriginal;
+      setTimeoutSpy.mockRestore();
+    }
   });
 });

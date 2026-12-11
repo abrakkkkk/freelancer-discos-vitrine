@@ -25,8 +25,14 @@ function Seta({ lojaHref, nomeLoja, catalogoHref = '/' }) {
       aria-label="Voltar para a busca"
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-        // Sem histórico (link aberto direto), segue para o catálogo pelo href.
-        if (window.history.length > 1) {
+        // Sem histórico do próprio site (link aberto direto/externo), segue para o catálogo pelo href.
+        let veioDoSite = false;
+        try {
+          veioDoSite = Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
+        } catch {
+          veioDoSite = false;
+        }
+        if (window.history.length > 1 && veioDoSite) {
           e.preventDefault();
           router.back();
         }

@@ -26,15 +26,28 @@ export const VALID_CATEGORIES = ['discos', 'cds', 'dvds', 'vhs'];
 const COLUNAS_ORDENAVEIS = ['caixa', 'preco', 'artista', 'titulo'];
 const DIRECOES_ORDENACAO = ['asc', 'desc'];
 const CATALOG_CACHE_TTL_MS = 60 * 1000;
+const CATALOG_CACHE_MAX_ENTRIES = 500;
+const ORDEM_CAIXA_CACHE_MAX_ENTRIES = 100;
+const MAX_SEARCH_WORDS = 8;
 const SUPABASE_PAGE_SIZE = 1000;
 const MAX_SEARCH_ROWS = 3000;
 const catalogServerCache = new Map();
 const ordemCaixaCache = new Map();
 const comparadorTexto = new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true, ignorePunctuation: true });
 
+function setCacheLru(map, key, value, maxEntries) {
+  map.delete(key);
+  map.set(key, value);
+  while (map.size > maxEntries) {
+    map.delete(map.keys().next().value);
+  }
+}
+
 export function limparCachesCatalogo() {
   catalogServerCache.clear();
   ordemCaixaCache.clear();
+  contagemGeneros.valor = null;
+  contagemGeneros.expiraEm = 0;
 }
 
 export function isValidCategory(category) {
@@ -331,7 +344,7 @@ async function idsEmOrdemPorCaixa(
     inicioGrupo = i;
   }
   const resultado = { ids, posicoes };
-  ordemCaixaCache.set(cacheKey, { resultado, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS });
+  setCacheLru(ordemCaixaCache, cacheKey, { resultado, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS }, ORDEM_CAIXA_CACHE_MAX_ENTRIES);
   return resultado;
 }
 
@@ -415,23 +428,24 @@ export const catalogService = {
           }));
       }
       const resultado = { data: itensPagina, count: ids.length };
-      catalogServerCache.set(cacheKey, {
+      setCacheLru(catalogServerCache, cacheKey, {
         result: resultado,
         expiresAt: Date.now() + CATALOG_CACHE_TTL_MS,
-      });
+      }, CATALOG_CACHE_MAX_ENTRIES);
       return resultado;
     }
 
     if (busca) {
-      const tokensBusca = extractSearchTokens(busca);
-      const { effectiveWords } = tokensBusca;
+      const tokensBrutos = extractSearchTokens(busca);
+      const effectiveWords = tokensBrutos.effectiveWords.slice(0, MAX_SEARCH_WORDS);
+      const tokensBusca = { ...tokensBrutos, effectiveWords };
 
       if (effectiveWords.length === 0) {
         const vazio = { data: [], count: 0 };
-        catalogServerCache.set(cacheKey, {
+        setCacheLru(catalogServerCache, cacheKey, {
           result: vazio,
           expiresAt: Date.now() + CATALOG_CACHE_TTL_MS,
-        });
+        }, CATALOG_CACHE_MAX_ENTRIES);
         return vazio;
       }
 
@@ -514,7 +528,7 @@ export const catalogService = {
 
       if (contarBusca) {
         const contagem = { data: [], count: itensFiltrados.length };
-        catalogServerCache.set(cacheKey, { result: contagem, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS });
+        setCacheLru(catalogServerCache, cacheKey, { result: contagem, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS }, CATALOG_CACHE_MAX_ENTRIES);
         return contagem;
       }
 
@@ -528,10 +542,10 @@ export const catalogService = {
       const inicio = (pagina - 1) * itensPorPagina;
       const paginados = ordenados.slice(inicio, inicio + itensPorPagina);
       const searchResult = { data: paginados, count: ordenados.length };
-      catalogServerCache.set(cacheKey, {
+      setCacheLru(catalogServerCache, cacheKey, {
         result: searchResult,
         expiresAt: Date.now() + CATALOG_CACHE_TTL_MS,
-      });
+      }, CATALOG_CACHE_MAX_ENTRIES);
       return searchResult;
     }
 
@@ -572,10 +586,10 @@ export const catalogService = {
     }
 
     const finalResult = { data: dadosBrutos || [], count: count || 0 };
-    catalogServerCache.set(cacheKey, {
+    setCacheLru(catalogServerCache, cacheKey, {
       result: finalResult,
       expiresAt: Date.now() + CATALOG_CACHE_TTL_MS,
-    });
+    }, CATALOG_CACHE_MAX_ENTRIES);
     return finalResult;
   },
 };

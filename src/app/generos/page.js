@@ -25,8 +25,38 @@ export const metadata = {
 };
 
 const CAPAS_POR_GENERO = 3;
+const AMOSTRA_CAPAS_RECENTES = 500;
+const CONCORRENCIA_CAPAS = 4;
 
-// Três capas recentes de cada gênero, para o cliente reconhecer o que tem ali.
+// Uma consulta única de discos recentes com capa cobre quase todos os gêneros sem N+1.
+async function capasRecentesPorGenero() {
+  const mapa = new Map();
+  if (!supabaseServer) return mapa;
+  const { data, error } = await supabaseServer
+    .from('discos')
+    .select('id, capa_url, generos')
+    .eq('deletado', false)
+    .eq('ativo', true)
+    .not('capa_url', 'is', null)
+    .not('generos', 'is', null)
+    .order('id', { ascending: false })
+    .limit(AMOSTRA_CAPAS_RECENTES);
+  if (error || !Array.isArray(data)) return mapa;
+
+  for (const item of data) {
+    if (!Array.isArray(item.generos)) continue;
+    for (const gId of item.generos) {
+      const lista = mapa.get(gId) || [];
+      if (lista.length < CAPAS_POR_GENERO) {
+        lista.push({ id: item.id, capa_url: item.capa_url });
+        mapa.set(gId, lista);
+      }
+    }
+  }
+  return mapa;
+}
+
+// Fallback pontual só para gêneros raros que não completaram 3 capas na amostra recente.
 async function capasDoGenero(id) {
   if (!supabaseServer) return [];
   const { data, error } = await supabaseServer
@@ -41,12 +71,36 @@ async function capasDoGenero(id) {
   return error ? [] : data || [];
 }
 
+async function mapComLimite(itens, limite, fn) {
+  const resultados = new Array(itens.length);
+  let indice = 0;
+  async function worker() {
+    while (indice < itens.length) {
+      const atual = indice++;
+      resultados[atual] = await fn(itens[atual], atual);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limite, itens.length) }, worker));
+  return resultados;
+}
+
 export default async function GenerosPage() {
-  const contagem = await contarDiscosPorGenero(GENEROS.map((g) => g.id)).catch(() => ({}));
+  const [contagem, mapaCapas] = await Promise.all([
+    contarDiscosPorGenero(GENEROS.map((g) => g.id)).catch(() => ({})),
+    capasRecentesPorGenero().catch(() => new Map()),
+  ]);
   const generos = GENEROS.map((g) => ({ ...g, total: contagem[g.id] || 0 }))
     .filter((g) => g.total > 0)
     .sort((a, b) => b.total - a.total);
-  const capas = await Promise.all(generos.map((g) => capasDoGenero(g.id)));
+
+  const faltantes = generos.filter((g) => (mapaCapas.get(g.id)?.length || 0) < Math.min(CAPAS_POR_GENERO, g.total));
+  if (faltantes.length > 0) {
+    const extras = await mapComLimite(faltantes, CONCORRENCIA_CAPAS, (g) => capasDoGenero(g.id));
+    faltantes.forEach((g, idx) => {
+      if (extras[idx]?.length) mapaCapas.set(g.id, extras[idx]);
+    });
+  }
+  const capas = generos.map((g) => mapaCapas.get(g.id) || []);
 
   return (
     <div className="pageContainer edGenerosPagina">

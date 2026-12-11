@@ -27,15 +27,19 @@ function queryFalsa() {
 }
 
 describe('chaveCaixa', () => {
-  it('normaliza caixas da Loja 1 para o número', () => {
+  it('normaliza caixas da Loja 1 para o número (sem zero à esquerda)', () => {
     expect(chaveCaixa('5', 'Loja 1')).toBe('5');
     expect(chaveCaixa('Caixa 5', 'Loja 1')).toBe('5');
+    expect(chaveCaixa('Caixa 05', 'Loja 1')).toBe('5');
+    expect(chaveCaixa('01', 'Loja 1')).toBe('1');
   });
 
-  it('normaliza caixas da Loja 2 para "Caixa NB", inclusive número puro', () => {
+  it('normaliza caixas da Loja 2 para "Caixa NB", inclusive número puro e zero à esquerda', () => {
     expect(chaveCaixa('Caixa 5B', 'Loja 2')).toBe('Caixa 5B');
+    expect(chaveCaixa('Caixa 05B', 'Loja 2')).toBe('Caixa 5B');
     expect(chaveCaixa('5b', 'Loja 2')).toBe('Caixa 5B');
     expect(chaveCaixa('5', 'Loja 2')).toBe('Caixa 5B');
+    expect(chaveCaixa('05', 'Loja 2')).toBe('Caixa 5B');
     expect(chaveCaixa('Painel 2', 'Loja 2')).toBe('Painel 2');
   });
 });

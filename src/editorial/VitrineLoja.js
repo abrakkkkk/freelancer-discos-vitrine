@@ -36,7 +36,7 @@ function Prateleira({ titulo, href, itens, estaNaSacola, adicionar, abrir }) {
 function CapaPilha({ disco, className }) {
   return (
     <Link href={`/disco/discos/${disco.id}`} className={`vlPilhaCapa ${className}`} title={`${disco.artista} — ${disco.titulo}`}>
-      <img src={disco.capa_url} alt={`${disco.artista} — ${disco.titulo}`} decoding="async" />
+      <img src={disco.capa_url} alt={`${disco.artista} — ${disco.titulo}`} decoding="async" fetchPriority="high" />
     </Link>
   );
 }

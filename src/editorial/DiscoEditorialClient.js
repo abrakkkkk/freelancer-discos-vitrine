@@ -14,6 +14,7 @@ import ListaFaixas from '@/components/ListaFaixas';
 import { LinhaFichaGenero } from '@/components/SobreGenero';
 import { generosDoItem } from '@/utils/generos';
 import { condicoesDoItem } from '@/utils/condicoes';
+import { ehDiscoNovo } from '@/utils/chegaramAgora';
 
 const FORMATO = { discos: 'Vinil (LP)', cds: 'CD', dvds: 'DVD', vhs: 'VHS' };
 
@@ -33,6 +34,7 @@ export default function DiscoEditorialClient({ item, vizinhos = [], faixas = nul
   const rotuloCaixa = formatCaixa(item.caixa, item.loja);
   const generos = generosDoItem(item);
   const condicoes = condicoesDoItem(item);
+  const rotuloCondicao = condicoes.length > 0 ? condicoes.join(', ') : ehDiscoNovo(item, item.categoria) ? 'Novo' : '';
   const temCaixa = rotuloCaixa !== '—';
   const caixaHref = temCaixa ? hrefDaCaixa(item.loja, item.caixa) : null;
   const selo = extractRecordLabel(item.observacao);
@@ -53,9 +55,15 @@ export default function DiscoEditorialClient({ item, vizinhos = [], faixas = nul
     </Botao>
   );
 
-  // Volta para onde o cliente estava; se abriu o link direto, vai para o catálogo.
+  // Volta para onde o cliente estava se veio do próprio site; senão vai para o catálogo.
   const voltar = () => {
-    if (window.history.length > 1) router.back();
+    let veioDoSite = false;
+    try {
+      veioDoSite = Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
+    } catch {
+      veioDoSite = false;
+    }
+    if (window.history.length > 1 && veioDoSite) router.back();
     else router.push('/');
   };
 
@@ -88,6 +96,7 @@ export default function DiscoEditorialClient({ item, vizinhos = [], faixas = nul
             capaUrl={item.capa_url}
             fluid
             tipo={item.categoria}
+            priority
           />
         </div>
 
@@ -115,10 +124,10 @@ export default function DiscoEditorialClient({ item, vizinhos = [], faixas = nul
               <dd>{FORMATO[item.categoria] || 'Disco'}</dd>
             </div>
             <LinhaFichaGenero generos={generos} />
-            {condicoes.length > 0 && (
+            {rotuloCondicao && (
               <div className="specRow">
                 <dt>Condição</dt>
-                <dd>{condicoes.join(', ')}</dd>
+                <dd>{rotuloCondicao}</dd>
               </div>
             )}
             {selo && (

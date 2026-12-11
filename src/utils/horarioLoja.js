@@ -1,10 +1,9 @@
 // Horário de funcionamento da Freelancer Discos (Fortaleza - CE, UTC-3 sem horário de verão).
 // Fonte única usada pela faixa do topo, sacola e testes.
 
-export const FUSO_LOJA = 'America/Fortaleza';
+const FUSO_LOJA = 'America/Fortaleza';
 
 export const HORARIO_CURTO = 'Ter a sáb, 9h–17h';
-export const HORARIO_DIAS_FECHADOS = 'Dom e seg fechada';
 
 const DIAS_FECHADOS = new Set(['Sun', 'Mon']);
 

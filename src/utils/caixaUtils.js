@@ -24,10 +24,10 @@ export function chaveCaixa(raw, loja) {
   const matchB = valor.match(RE_SUFIXO_B);
   const matchNum = valor.match(RE_NUMERO);
   if (loja === 'Loja 2') {
-    if (matchB) return `Caixa ${matchB[1]}B`;
-    if (matchNum) return `Caixa ${matchNum[1]}B`;
+    if (matchB) return `Caixa ${Number.parseInt(matchB[1], 10)}B`;
+    if (matchNum) return `Caixa ${Number.parseInt(matchNum[1], 10)}B`;
   } else if (loja === 'Loja 1' && matchNum) {
-    return matchNum[1];
+    return String(Number.parseInt(matchNum[1], 10));
   }
   return valor;
 }

@@ -10,8 +10,21 @@ const TOTAL_PADRAO_CAIXAS_LOJA_1 = 55;
 const TOTAL_PADRAO_CAIXAS_LOJA_2 = 20;
 const SUPABASE_PAGE_SIZE = 1000;
 const CACHE_TTL_MS = 60 * 1000;
+const CAIXAS_CACHE_MAX_ENTRIES = 50;
 
 const caixasCache = new Map();
+
+export function limparCacheCaixas() {
+  caixasCache.clear();
+}
+
+function setCaixasCacheLru(key, value) {
+  caixasCache.delete(key);
+  caixasCache.set(key, value);
+  while (caixasCache.size > CAIXAS_CACHE_MAX_ENTRIES) {
+    caixasCache.delete(caixasCache.keys().next().value);
+  }
+}
 
 async function fetchAllRowsFromTable(tabela, loja) {
   let firstQuery = supabaseServer
@@ -20,6 +33,7 @@ async function fetchAllRowsFromTable(tabela, loja) {
     .eq('deletado', false)
     .eq('ativo', true)
     .not('caixa', 'is', null)
+    .order('id', { ascending: true })
     .range(0, SUPABASE_PAGE_SIZE - 1);
 
   if (loja) {
@@ -46,6 +60,7 @@ async function fetchAllRowsFromTable(tabela, loja) {
       .eq('deletado', false)
       .eq('ativo', true)
       .not('caixa', 'is', null)
+      .order('id', { ascending: true })
       .range(offset, offset + SUPABASE_PAGE_SIZE - 1);
 
     if (loja) {
@@ -163,7 +178,7 @@ export const caixaService = {
       compararChavesCaixa(chaveOrdemCaixa(a), chaveOrdemCaixa(b))
     );
 
-    caixasCache.set(cacheKey, { data: resultado, expiresAt: Date.now() + CACHE_TTL_MS });
+    setCaixasCacheLru(cacheKey, { data: resultado, expiresAt: Date.now() + CACHE_TTL_MS });
     return resultado;
   },
 };

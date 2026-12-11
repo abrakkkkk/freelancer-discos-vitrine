@@ -7,7 +7,7 @@ export const hrefDoGenero = (id) => `/generos/${id}`;
  * Link para o catálogo filtrado pelo gênero. Na folha que abre por cima do catálogo,
  * `onGenero` troca o filtro ali mesmo (o catálogo já está montado e não relê a URL).
  */
-export function LinkGenero({ genero, onGenero, className = '', children }) {
+export function LinkGenero({ genero, onGenero, onNavegar, className = '', children }) {
   if (onGenero) {
     return (
       <button type="button" className={`linkGenero ${className}`.trim()} onClick={() => onGenero(genero.id)}>
@@ -15,15 +15,28 @@ export function LinkGenero({ genero, onGenero, className = '', children }) {
       </button>
     );
   }
+  const href = hrefDoGenero(genero.id);
   return (
-    <Link href={hrefDoGenero(genero.id)} className={`linkGenero ${className}`.trim()}>
+    <Link
+      href={href}
+      className={`linkGenero ${className}`.trim()}
+      onClick={
+        onNavegar
+          ? (e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onNavegar(href);
+            }
+          : undefined
+      }
+    >
       {children}
     </Link>
   );
 }
 
 /** Linha "Gênero" da ficha do disco: um ou dois gêneros, cada um levando ao catálogo filtrado. */
-export function LinhaFichaGenero({ generos, onGenero }) {
+export function LinhaFichaGenero({ generos, onGenero, onNavegar }) {
   if (!generos.length) return null;
   return (
     <div className="specRow">
@@ -32,7 +45,7 @@ export function LinhaFichaGenero({ generos, onGenero }) {
         {generos.map((g, i) => (
           <span key={g.id}>
             {i > 0 && <span className="specSeparador" aria-hidden="true">·</span>}
-            <LinkGenero genero={g} onGenero={onGenero}>
+            <LinkGenero genero={g} onGenero={onGenero} onNavegar={onNavegar}>
               {g.nome}
             </LinkGenero>
           </span>

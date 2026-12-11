@@ -16,7 +16,9 @@ describe('stringUtils', () => {
 
   it('formata caixas da Loja 1 e Loja 2', () => {
     expect(formatCaixa('5', 'Loja 1')).toBe('Caixa 5');
+    expect(formatCaixa('Caixa 05', 'Loja 1')).toBe('Caixa 5');
     expect(formatCaixa('5b', 'Loja 2')).toBe('Caixa 5B');
+    expect(formatCaixa('Caixa 5', 'Loja 2')).toBe('Caixa 5B');
     expect(formatCaixa('Caixa 10b', 'Loja 2')).toBe('Caixa 10B');
     expect(formatCaixa('', 'Loja 1')).toBe('—');
   });
