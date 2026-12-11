@@ -1,5 +1,6 @@
 // Condição física marcada no estoque (coluna condicoes, lista de códigos). Mesma lista e ordem do
 // seletor do estoque (freelancer-discos, src/components/CondicaoSelector.js).
+import { ehDiscoNovo } from '@/utils/chegaramAgora';
 
 export const CONDICOES = [
   { id: 'capa_pirata', nome: 'Capa Pirata' },
@@ -14,12 +15,14 @@ const ehImportado = (item) => Boolean(item?.observacao && /importado/i.test(item
 
 /**
  * O único selo do item na lista: a primeira condição marcada (na ordem do estoque), senão
- * "Importado". Um selo só por disco, para a capa não ficar carregada.
+ * "Novo" (discos das caixas 49, 50 e 51 da Loja 1), senão "Importado".
+ * Um selo só por disco, para a capa não ficar carregada.
  */
-export function seloDoItem(item) {
+export function seloDoItem(item, categoria = item?.categoria) {
   const marcadas = Array.isArray(item?.condicoes) ? item.condicoes : [];
   const condicao = CONDICOES.find((c) => marcadas.includes(c.id));
   if (condicao) return condicao.nome;
+  if (ehDiscoNovo(item, categoria)) return 'Novo';
   return ehImportado(item) ? 'Importado' : null;
 }
 

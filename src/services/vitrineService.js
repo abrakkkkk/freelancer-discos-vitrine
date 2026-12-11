@@ -1,8 +1,16 @@
 import 'server-only';
 import { supabaseServer } from '@/lib/supabaseServer';
+import {
+  CORTE_NOVOS,
+  detectarLotesDeRecadastro,
+  ehItemDeRecadastro,
+} from '@/utils/chegaramAgora';
 
 const COLUNAS = 'id, artista, titulo, preco, loja, caixa, ano, capa_url, observacao, condicoes';
+const COLUNAS_CHEGARAM = `${COLUNAS}, criado_em`;
 const POR_PRATELEIRA = 6;
+const SUPABASE_PAGE_SIZE = 1000;
+const TAMANHO_LOTE_VITRINE = 200;
 const CACHE_TTL_MS = 5 * 60 * 1000;
 let cache = null;
 
@@ -10,10 +18,10 @@ export function limparCacheVitrine() {
   cache = null;
 }
 
-const ativosComCapa = () =>
+const ativosComCapa = (colunas = COLUNAS) =>
   supabaseServer
     .from('discos')
-    .select(COLUNAS)
+    .select(colunas)
     .eq('ativo', true)
     .eq('deletado', false)
     .not('capa_url', 'is', null);
@@ -90,18 +98,59 @@ function semRepetir(itens, usados) {
   return resultado;
 }
 
-// As caixas 50 e 51 da Loja 1 recebem os discos que acabaram de chegar. Da caixa 49 entram só os
-// prensados de 2018 em diante; os cadastrados antes de CORTE_49 ficam fora da página inicial.
+// Antes de CORTE_NOVOS: caixas 50 e 51 da Loja 1, mais caixa 49 com prensagem de 2018 em diante.
+// A partir de CORTE_NOVOS: qualquer disco novo cadastrado (Loja 1 ou 2), filtrando lotes de
+// recadastro de caixote inteiro (>= 40 discos/dia na mesma loja + caixa, exceto 49, 50 e 51).
 const CORTE_49 = '2026-11-16T14:45:00';
 const prensagemRecente = (d) => Number(d.ano) >= 2018;
 const daCaixa49Valido = (d) => String(d.caixa) !== '49' || prensagemRecente(d);
-const consultaChegaram = () =>
+const consultaChegaramLegado = () =>
   ativosComCapa()
     .eq('loja', 'Loja 1')
+    .lt('criado_em', CORTE_NOVOS)
     .or(`caixa.in.(50,51),and(caixa.eq.49,criado_em.gte.${CORTE_49})`)
     .order('criado_em', { ascending: false });
 const consultaImportados = () =>
   ativosComCapa().ilike('observacao', '%importado%').order('criado_em', { ascending: false });
+
+// Conta todos os discos ativos desde CORTE_NOVOS (com ou sem capa) para detectar recadastros em lote.
+async function buscarLotesDeRecadastro() {
+  const linhas = [];
+  for (let inicio = 0; ; inicio += SUPABASE_PAGE_SIZE) {
+    const { data, error } = await supabaseServer
+      .from('discos')
+      .select('loja, caixa, criado_em')
+      .eq('ativo', true)
+      .eq('deletado', false)
+      .gte('criado_em', CORTE_NOVOS)
+      .order('id', { ascending: true })
+      .range(inicio, inicio + SUPABASE_PAGE_SIZE - 1);
+    if (error) throw new Error(`Erro ao verificar lotes de recadastro: ${error.message}`);
+    if (Array.isArray(data)) linhas.push(...data);
+    if (!data || data.length < SUPABASE_PAGE_SIZE) break;
+  }
+  return detectarLotesDeRecadastro(linhas);
+}
+
+// Busca discos novos com capa a partir de CORTE_NOVOS, pulando lotes de recadastro.
+async function buscarNovosDesdeCorte(lotesDeRecadastro, limite = Infinity) {
+  const tamanhoPagina = Number.isFinite(limite) ? TAMANHO_LOTE_VITRINE : SUPABASE_PAGE_SIZE;
+  const validos = [];
+  for (let inicio = 0; ; inicio += tamanhoPagina) {
+    const { data, error } = await ativosComCapa(COLUNAS_CHEGARAM)
+      .gte('criado_em', CORTE_NOVOS)
+      .order('criado_em', { ascending: false })
+      .order('id', { ascending: false })
+      .range(inicio, inicio + tamanhoPagina - 1);
+    if (error) throw new Error(`Erro ao buscar discos novos: ${error.message}`);
+    for (const d of data || []) {
+      if (!ehItemDeRecadastro(d, lotesDeRecadastro)) validos.push(d);
+      if (validos.length >= limite) return validos;
+    }
+    if (!data || data.length < tamanhoPagina) break;
+  }
+  return validos;
+}
 
 // Lista completa de uma prateleira, para a página dela. Erro do banco vai para error.js.
 async function listaCompleta(consulta) {
@@ -116,10 +165,38 @@ const consultaCaixa49Antiga = () =>
   ativosComCapa().eq('loja', 'Loja 1').eq('caixa', '49').lt('criado_em', CORTE_49).order('criado_em', { ascending: false });
 
 export async function getChegaramAgora() {
-  const [novos, caixa49] = await Promise.all([listaCompleta(consultaChegaram), listaCompleta(consultaCaixa49Antiga)]);
-  return [...novos.filter(daCaixa49Valido), ...caixa49.filter(prensagemRecente)];
+  if (!supabaseServer) return [];
+  const lotesRecadastro = await buscarLotesDeRecadastro();
+  const [novos, legado, caixa49] = await Promise.all([
+    buscarNovosDesdeCorte(lotesRecadastro),
+    listaCompleta(consultaChegaramLegado),
+    listaCompleta(consultaCaixa49Antiga),
+  ]);
+  const vistos = new Set();
+  const resultado = [];
+  for (const item of [
+    ...novos.map((d) => ({ ...d, categoria: 'discos' })),
+    ...legado.filter(daCaixa49Valido),
+    ...caixa49.filter(prensagemRecente),
+  ]) {
+    if (vistos.has(item.id)) continue;
+    vistos.add(item.id);
+    resultado.push(item);
+  }
+  return resultado;
 }
 export const getImportados = () => listaCompleta(consultaImportados);
+
+async function candidatosChegaram() {
+  const lotesRecadastro = await buscarLotesDeRecadastro();
+  const novos = await buscarNovosDesdeCorte(lotesRecadastro, CANDIDATOS);
+  if (novos.length >= CANDIDATOS) return novos;
+  const { data, error } = await consultaChegaramLegado().limit(CANDIDATOS);
+  if (error) return novos;
+  const vistos = new Set(novos.map((d) => d.id));
+  const legado = (data || []).filter((d) => !vistos.has(d.id) && daCaixa49Valido(d));
+  return [...novos, ...legado];
+}
 
 /** Prateleiras da página inicial: só discos com capa. Se uma falhar, ela vem vazia. */
 export async function getVitrine() {
@@ -127,7 +204,7 @@ export async function getVitrine() {
   if (!supabaseServer) return { chegaram: [], destaques: [], importados: [], total: 0, hero: { destaque: null, capas: [] } };
 
   const [chegaram, destaques, importados, total, hero] = await Promise.all([
-    consultaChegaram().limit(CANDIDATOS).then(({ data, error }) => (error ? [] : data.filter(daCaixa49Valido))),
+    candidatosChegaram().catch(() => []),
     emDestaque().catch(() => []),
     consultaImportados().limit(CANDIDATOS).then(({ data, error }) => (error ? [] : data)),
     supabaseServer.from('discos').select('id', { count: 'exact', head: true })
