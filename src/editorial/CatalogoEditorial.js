@@ -66,7 +66,7 @@ const NOME_CONTAGEM = {
 // `vitrineNoMeio`: no celular, a vitrine também aparece depois da busca (abertura em cima, prateleiras no meio).
 export default function CatalogoEditorialPage({ vitrine = null, vitrineNoMeio = false, className = '' }) {
   return (
-    <Suspense fallback={<CatalogoCarregando />}>
+    <Suspense fallback={<CatalogoCarregando vitrine={vitrine} className={className} />}>
       <Catalogo vitrine={vitrine} vitrineNoMeio={vitrineNoMeio} className={className} />
     </Suspense>
   );
@@ -133,9 +133,9 @@ function SemResultados({
   );
 }
 
-function CatalogoCarregando() {
+function CatalogoCarregando({ vitrine = null, className = '' }) {
   return (
-    <div className="pageContainer">
+    <div className={`pageContainer ${className}`.trim()}>
       <header className="storeHeader">
         <Link href="/" className="headerBrandLink" aria-label="Freelancer Discos — Página inicial">
           <LogoLoja />
@@ -146,7 +146,10 @@ function CatalogoCarregando() {
         </Link>
         <NavDesktopEditorial />
       </header>
-      <ListaCarregando />
+      <main id="conteudo">
+        {vitrine && <div className="vitrineTopo">{vitrine}</div>}
+        <ListaCarregando />
+      </main>
       <BarraEditorial />
     </div>
   );

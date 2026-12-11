@@ -4,6 +4,7 @@ import {
   CORTE_NOVOS,
   detectarLotesDeRecadastro,
   ehItemDeRecadastro,
+  ordenarChegaramAgora,
 } from '@/utils/chegaramAgora';
 
 const COLUNAS = 'id, artista, titulo, preco, loja, caixa, ano, capa_url, observacao, condicoes';
@@ -135,6 +136,8 @@ async function buscarLotesDeRecadastro() {
 // Busca discos novos com capa a partir de CORTE_NOVOS, pulando lotes de recadastro.
 async function buscarNovosDesdeCorte(lotesDeRecadastro, limite = Infinity) {
   const tamanhoPagina = Number.isFinite(limite) ? TAMANHO_LOTE_VITRINE : SUPABASE_PAGE_SIZE;
+  // Busca janela mínima maior que o limite para que a priorização não seja cortada antes da ordenação.
+  const metaColeta = Number.isFinite(limite) ? Math.max(limite, TAMANHO_LOTE_VITRINE) : Infinity;
   const validos = [];
   for (let inicio = 0; ; inicio += tamanhoPagina) {
     const { data, error } = await ativosComCapa(COLUNAS_CHEGARAM)
@@ -145,11 +148,12 @@ async function buscarNovosDesdeCorte(lotesDeRecadastro, limite = Infinity) {
     if (error) throw new Error(`Erro ao buscar discos novos: ${error.message}`);
     for (const d of data || []) {
       if (!ehItemDeRecadastro(d, lotesDeRecadastro)) validos.push(d);
-      if (validos.length >= limite) return validos;
+      if (validos.length >= metaColeta) break;
     }
-    if (!data || data.length < tamanhoPagina) break;
+    if (validos.length >= metaColeta || !data || data.length < tamanhoPagina) break;
   }
-  return validos;
+  const ordenados = ordenarChegaramAgora(validos);
+  return Number.isFinite(limite) ? ordenados.slice(0, limite) : ordenados;
 }
 
 // Lista completa de uma prateleira, para a página dela. Erro do banco vai para error.js.

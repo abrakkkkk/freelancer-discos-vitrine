@@ -3,7 +3,9 @@ import {
   LIMITE_RECADASTRO,
   chaveLoteRecadastro,
   detectarLotesDeRecadastro,
+  ehDiscoNovo,
   ehItemDeRecadastro,
+  ordenarChegaramAgora,
 } from '@/utils/chegaramAgora';
 
 function gerarLote(quantidade, { loja = 'Loja 1', caixa = '33', dia = '2026-12-11' } = {}) {
@@ -69,5 +71,29 @@ describe('chegaramAgora — detecção de recadastro de caixote', () => {
     const semCaixa = gerarLote(50, { loja: 'Loja 1', caixa: '', dia: '2026-12-11' });
     expect(chaveLoteRecadastro(semCaixa[0])).toBeNull();
     expect(detectarLotesDeRecadastro(semCaixa).size).toBe(0);
+  });
+
+  it('libera a caixa Novidades da Loja 1 do bloqueio de recadastro', () => {
+    const novidades = gerarLote(60, { loja: 'Loja 1', caixa: 'Novidades', dia: '2026-12-11' });
+    const lotes = detectarLotesDeRecadastro(novidades);
+
+    expect(lotes.size).toBe(0);
+    expect(ehItemDeRecadastro(novidades[0], lotes)).toBe(false);
+  });
+
+  it('marca selo Novo para nacionais da caixa Novidades e exclui o lote de metal', () => {
+    expect(ehDiscoNovo({ id: 33550, loja: 'Loja 1', caixa: 'Novidades' }, 'discos')).toBe(true);
+    expect(ehDiscoNovo({ id: 33560, loja: 'Loja 1', caixa: 'Novidades' }, 'discos')).toBe(false);
+  });
+
+  it('coloca os nacionais cadastrados antes na frente do lote de metal em Chegaram agora', () => {
+    const ordenados = ordenarChegaramAgora([
+      { id: 33600, artista: 'Silencer' },
+      { id: 33556, artista: 'Behemoth' },
+      { id: 33555, artista: 'Chico Science' },
+      { id: 33541, artista: 'Milton Nascimento' },
+    ]);
+
+    expect(ordenados.map((d) => d.id)).toEqual([33555, 33541, 33600, 33556]);
   });
 });
