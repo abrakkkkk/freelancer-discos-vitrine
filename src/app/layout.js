@@ -7,6 +7,7 @@ import { compartilhamento, DESCRICAO_PADRAO } from '@/utils/seo';
 import FaixaServico from '@/editorial/FaixaServico';
 import PularParaCatalogo from '@/editorial/PularParaCatalogo';
 import RodapeLoja from '@/editorial/RodapeLoja';
+import RegistroSw from '@/components/RegistroSw';
 
 const figtree = Figtree({
   subsets: ['latin'],
@@ -32,7 +33,7 @@ export const metadata = {
   description: DESCRICAO_PADRAO,
   ...compartilhamento({ titulo: 'Freelancer Discos — Discos de vinil, CDs e DVDs' }),
   appleWebApp: {
-    title: 'Freelancer - Vitrine',
+    title: 'Freelancer',
     statusBarStyle: 'black-translucent',
   },
 };
@@ -42,7 +43,7 @@ export const viewport = {
   initialScale: 1,
   // Necessário para env(safe-area-inset-*) funcionar no iPhone (home indicator).
   viewportFit: 'cover',
-  themeColor: '#111114',
+  themeColor: '#8b1e1e',
 };
 
 const SCRIPT_TEMA = `(function(){try{var s=localStorage.getItem('freelancer-tema');var t=(s==='light'||s==='dark')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
@@ -61,6 +62,7 @@ export default function RootLayout({ children }) {
           <RodapeLoja />
         </CartProvider>
         <Analytics />
+        <RegistroSw />
       </body>
     </html>
   );

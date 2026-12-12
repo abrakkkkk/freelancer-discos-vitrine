@@ -103,7 +103,9 @@ export default function CompartilharClient() {
 
       <p className="edCredito">
         Disco do fundo: vinyl record, de pool party,{' '}
-        <a href="https://thenounproject.com/icon/vinyl-record-2198121/">Noun Project</a>
+        <a href="https://thenounproject.com/icon/vinyl-record-2198121/" target="_blank" rel="noopener noreferrer">
+          Noun Project
+        </a>
       </p>
     </div>
   );

@@ -6,10 +6,15 @@ import { BarraEditorial } from '@/editorial/NavEditorial';
 import Botao from '@/components/Botao';
 
 // Falha do banco ao carregar lojas/caixas, para não aparecer como "0 itens" (estoque zerado).
-export default function LojasError({ error, retry }) {
+export default function LojasError({ error, reset, retry }) {
   useEffect(() => {
     console.error(error);
   }, [error]);
+
+  const tentarDeNovo = () => {
+    if (typeof retry === 'function') retry();
+    else if (typeof reset === 'function') reset();
+  };
 
   return (
     <div className="pageContainer">
@@ -33,7 +38,7 @@ export default function LojasError({ error, retry }) {
           Houve uma falha ao consultar o estoque. Tente de novo em alguns segundos.
         </p>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <Botao variante="primario" onClick={() => retry()} prefixo={<FiRefreshCw size={15} aria-hidden="true" />}>
+          <Botao variante="primario" onClick={tentarDeNovo} prefixo={<FiRefreshCw size={15} aria-hidden="true" />}>
             Tentar de novo
           </Botao>
           <Botao href="/">Ir para o catálogo</Botao>

@@ -6,11 +6,12 @@ import { getCartItemKey } from '@/utils/cartUtils';
 export const dynamic = 'force-dynamic';
 
 const MAX_ITENS = 100;
+const NO_STORE = { 'Cache-Control': 'no-store' };
 
 // Falha na verificação: o cliente NÃO deve remover nada da sacola. A disponibilidade
 // é confirmada depois pelo WhatsApp (ver aviso na sacola).
 function falhaVerificacao(motivo) {
-  return NextResponse.json({ error: motivo }, { status: 503 });
+  return NextResponse.json({ error: motivo }, { status: 503, headers: NO_STORE });
 }
 
 export async function POST(request) {
@@ -18,23 +19,26 @@ export async function POST(request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'JSON inválido' }, { status: 400 });
+    return NextResponse.json({ error: 'JSON inválido' }, { status: 400, headers: NO_STORE });
   }
 
   try {
     const itens = body?.itens || [];
 
     if (!Array.isArray(itens) || itens.length > MAX_ITENS) {
-      return NextResponse.json({ error: 'Lista de itens inválida' }, { status: 400 });
+      return NextResponse.json({ error: 'Lista de itens inválida' }, { status: 400, headers: NO_STORE });
     }
 
     if (itens.length === 0) {
-      return NextResponse.json({
-        disponiveis: [],
-        indisponiveis: [],
-        disponiveisKeys: [],
-        indisponiveisKeys: [],
-      });
+      return NextResponse.json(
+        {
+          disponiveis: [],
+          indisponiveis: [],
+          disponiveisKeys: [],
+          indisponiveisKeys: [],
+        },
+        { headers: NO_STORE }
+      );
     }
 
     if (!supabaseServer) {
@@ -90,17 +94,20 @@ export async function POST(request) {
       }
     });
 
-    return NextResponse.json({
-      disponiveis,
-      indisponiveis,
-      disponiveisKeys,
-      indisponiveisKeys,
-    });
+    return NextResponse.json(
+      {
+        disponiveis,
+        indisponiveis,
+        disponiveisKeys,
+        indisponiveisKeys,
+      },
+      { headers: NO_STORE }
+    );
   } catch (error) {
     console.error('Erro ao validar sacola:', error);
     return NextResponse.json(
       { error: 'Falha ao validar itens da sacola' },
-      { status: 500 }
+      { status: 500, headers: NO_STORE }
     );
   }
 }

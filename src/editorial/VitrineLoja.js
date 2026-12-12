@@ -1,6 +1,8 @@
 'use client';
 
-import { useContext } from 'react';
+import { createContext, useContext } from 'react';
+
+export const VitrineSecaoContext = createContext('tudo');
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FiArrowDown, FiChevronRight } from 'react-icons/fi';
@@ -33,10 +35,15 @@ function Prateleira({ titulo, href, itens, estaNaSacola, adicionar, abrir }) {
   );
 }
 
-function CapaPilha({ disco, className }) {
+function CapaPilha({ disco, className, priority = false }) {
   return (
     <Link href={`/disco/discos/${disco.id}`} className={`vlPilhaCapa ${className}`} title={`${disco.artista} — ${disco.titulo}`}>
-      <img src={disco.capa_url} alt={`${disco.artista} — ${disco.titulo}`} decoding="async" fetchPriority="high" />
+      <img
+        src={disco.capa_url}
+        alt={`${disco.artista} — ${disco.titulo}`}
+        decoding="async"
+        fetchPriority={priority ? 'high' : undefined}
+      />
     </Link>
   );
 }
@@ -47,7 +54,7 @@ function Pilha({ hero }) {
   return (
     <div className="vlPilha">
       {/* O destaque vem primeiro na ordem do Tab; o z-index o mantém por cima das outras. */}
-      {hero.destaque && <CapaPilha disco={hero.destaque} className="vlPilhaDestaque" />}
+      {hero.destaque && <CapaPilha disco={hero.destaque} className="vlPilhaDestaque" priority />}
       {hero.capas.map((d, i) => (
         <CapaPilha key={d.id} disco={d} className={`vlPilha${i + 1}`} />
       ))}
@@ -70,33 +77,42 @@ export default function VitrineLoja({ vitrine }) {
   const comuns = { estaNaSacola, adicionar, abrir };
   // Mesmo número de "Todo o estoque" quando o catálogo já contou; senão, o do servidor.
   const total = useContext(TotalEstoqueContext) || vitrine.total;
+  const secao = useContext(VitrineSecaoContext);
+  const mostrarAbertura = secao !== 'prateleiras';
+  const mostrarPrateleiras = secao !== 'abertura';
 
   return (
     <div className="vlVitrine">
-      <section className="vlAbertura" aria-label="Freelancer Discos">
-        <div className="vlAberturaTextos">
-          <h2 className="vlAberturaTitulo tabularNums">
-            {/* Celular: "12.700 / DISCOS EM / ESTOQUE". Computador: "12.700 DISCOS EM / ESTOQUE". */}
-            {total > 0 && <span className="vlTituloNumero">{total.toLocaleString('pt-BR')} </span>}
-            {total > 0 ? 'discos em' : 'Discos em'}
-            {' '}<br />
-            estoque
-          </h2>
-          <p className="vlAberturaTexto">
-            Confira nosso{' '}
-            <a href="#todo-o-estoque" className="vlAberturaLink" onClick={irParaEstoque}>
-              <span>catálogo completo</span>
-              <FiArrowDown size={14} className="vlSoCelular vlAberturaSeta" aria-hidden="true" />
-            </a>
-            <span className="vlSoDesktop">.</span>
-          </p>
-        </div>
-        <Pilha hero={vitrine.hero} />
-      </section>
+      {mostrarAbertura && (
+        <section className="vlAbertura" aria-label="Freelancer Discos">
+          <div className="vlAberturaTextos">
+            <h2 className="vlAberturaTitulo tabularNums">
+              {/* Celular: "12.700 / DISCOS EM / ESTOQUE". Computador: "12.700 DISCOS EM / ESTOQUE". */}
+              {total > 0 && <span className="vlTituloNumero">{total.toLocaleString('pt-BR')} </span>}
+              {total > 0 ? 'discos em' : 'Discos em'}
+              {' '}<br />
+              estoque
+            </h2>
+            <p className="vlAberturaTexto">
+              Confira nosso{' '}
+              <a href="#todo-o-estoque" className="vlAberturaLink" onClick={irParaEstoque}>
+                <span>catálogo completo</span>
+                <FiArrowDown size={14} className="vlSoCelular vlAberturaSeta" aria-hidden="true" />
+              </a>
+              <span className="vlSoDesktop">.</span>
+            </p>
+          </div>
+          <Pilha hero={vitrine.hero} />
+        </section>
+      )}
 
-      <Prateleira titulo="Chegaram agora" href="/chegaram-agora" itens={vitrine.chegaram} {...comuns} />
-      <Prateleira titulo="Em destaque" itens={vitrine.destaques} {...comuns} />
-      <Prateleira titulo="Importados" href="/importados" itens={vitrine.importados} {...comuns} />
+      {mostrarPrateleiras && (
+        <>
+          <Prateleira titulo="Chegaram agora" href="/chegaram-agora" itens={vitrine.chegaram} {...comuns} />
+          <Prateleira titulo="Em destaque" itens={vitrine.destaques} {...comuns} />
+          <Prateleira titulo="Importados" href="/importados" itens={vitrine.importados} {...comuns} />
+        </>
+      )}
     </div>
   );
 }

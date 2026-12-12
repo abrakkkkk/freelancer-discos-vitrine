@@ -81,6 +81,7 @@ export default async function LojasEditorialPage() {
                     key={d.id}
                     src={d.capa_url}
                     alt={`${d.artista} - ${d.titulo}`}
+                    loading={lj.id === 'loja-1' ? undefined : 'lazy'}
                     decoding="async"
                     className="edLojaCapa"
                   />

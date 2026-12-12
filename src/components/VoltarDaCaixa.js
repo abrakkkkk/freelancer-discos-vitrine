@@ -25,14 +25,15 @@ function Seta({ lojaHref, nomeLoja, catalogoHref = '/' }) {
       aria-label="Voltar para a busca"
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-        // Sem histórico do próprio site (link aberto direto/externo), segue para o catálogo pelo href.
-        let veioDoSite = false;
+        // Sem histórico interno (link aberto direto/externo), segue para o catálogo pelo href.
+        let veioDeFora = false;
         try {
-          veioDoSite = Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
+          veioDeFora = Boolean(document.referrer) && new URL(document.referrer).origin !== window.location.origin;
         } catch {
-          veioDoSite = false;
+          veioDeFora = false;
         }
-        if (window.history.length > 1 && veioDoSite) {
+        const podeVoltar = Number(window.history.state?.idx) > 0 || (window.history.length > 1 && !veioDeFora);
+        if (podeVoltar) {
           e.preventDefault();
           router.back();
         }

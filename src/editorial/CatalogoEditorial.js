@@ -18,8 +18,10 @@ import { ESTADO_PADRAO, lerEstadoDaUrl, montarQueryDoEstado } from '@/utils/cata
 import Botao from '@/components/Botao';
 import BuscaTopo from './BuscaTopo';
 import { TotalEstoqueContext } from './totalEstoque';
+import { VitrineSecaoContext } from './VitrineLoja';
 
 const CLIENT_CACHE_TTL_MS = 60 * 1000;
+const FETCH_TIMEOUT_MS = 10 * 1000;
 
 const clientCatalogCache = new Map();
 const clientCaixasCache = new Map();
@@ -196,9 +198,19 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
   );
   const [loading, setLoading] = useState(() => !hasValidInitialCache);
   const [erro, setErro] = useState(null);
+  const [ehCelular, setEhCelular] = useState(false);
 
   const [detailItem, setDetailItem] = useState(null);
   const { estaNaSacola, adicionar: adicionarNaSacola } = useCart();
+
+  useEffect(() => {
+    if (!vitrineNoMeio || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const atualizar = () => setEhCelular(mq.matches);
+    atualizar();
+    mq.addEventListener?.('change', atualizar);
+    return () => mq.removeEventListener?.('change', atualizar);
+  }, [vitrineNoMeio]);
 
   // Guarda o estado na sessão e o espelha na URL.
   // replaceState: trocar filtro não cria uma entrada nova no "voltar" do navegador.
@@ -243,33 +255,50 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
     adicionarNaSacola({ ...item, categoria: item.categoria || categoria });
   };
 
-  useEffect(() => {
-    const cachedCaixas = clientCaixasCache.get(loja);
-    if (cachedCaixas) {
-      setCaixas(cachedCaixas);
-      return;
-    }
+  const caixasAbortRef = useRef(null);
+  useEffect(() => () => caixasAbortRef.current?.abort(), []);
 
-    let ativo = true;
-    async function loadCaixas() {
+  const loadCaixas = useCallback(
+    async (forceRefresh = false) => {
+      const cachedCaixas = clientCaixasCache.get(loja);
+      if (!forceRefresh && cachedCaixas) {
+        setCaixas(cachedCaixas);
+        return;
+      }
+
+      caixasAbortRef.current?.abort();
+      const controller = new AbortController();
+      caixasAbortRef.current = controller;
+      const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
       try {
-        const res = await fetch(`/api/caixas?loja=${encodeURIComponent(loja)}`);
+        const res = await fetch(`/api/caixas?loja=${encodeURIComponent(loja)}`, {
+          signal: controller.signal,
+        });
         if (res.ok) {
           const data = await res.json();
-          if (ativo && data.caixas) {
+          if (!controller.signal.aborted && data.caixas) {
             clientCaixasCache.set(loja, data.caixas);
             setCaixas(data.caixas);
           }
         }
       } catch (err) {
-        console.error('Erro ao buscar caixas:', err);
+        if (!controller.signal.aborted) {
+          console.error('Erro ao buscar caixas:', err);
+        }
+      } finally {
+        clearTimeout(timer);
+        if (caixasAbortRef.current === controller) {
+          caixasAbortRef.current = null;
+        }
       }
-    }
-    loadCaixas();
-    return () => {
-      ativo = false;
-    };
-  }, [loja]);
+    },
+    [loja]
+  );
+
+  useEffect(() => {
+    loadCaixas(false);
+  }, [loadCaixas]);
 
   // Consulta em andamento: uma nova consulta cancela a anterior, para que uma resposta
   // atrasada (ex.: termo de busca antigo) não sobrescreva o resultado mais recente.
@@ -303,6 +332,12 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
         }
       }
 
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        setLoading(false);
+        setErro('Você está sem conexão. Assim que a internet voltar, o catálogo recarrega.');
+        return;
+      }
+
       setLoading(true);
       setErro(null);
 
@@ -328,6 +363,11 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
 
       const controller = new AbortController();
       consultaRef.current = controller;
+      let timedOut = false;
+      const timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, FETCH_TIMEOUT_MS);
 
       try {
         const params = new URLSearchParams({
@@ -365,10 +405,17 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
         setTotalPaginas(nextTotalPaginas);
       } catch (err) {
         // Cancelada por uma consulta mais nova: quem assume o estado é a nova.
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted && !timedOut) return;
         console.error(err);
-        setErro('Catálogo indisponível no momento. Tente de novo.');
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setErro('Você está sem conexão. Assim que a internet voltar, o catálogo recarrega.');
+        } else if (timedOut) {
+          setErro('A conexão demorou demais. Tente de novo.');
+        } else {
+          setErro('Catálogo indisponível no momento. Tente de novo.');
+        }
       } finally {
+        clearTimeout(timer);
         if (consultaRef.current === controller) {
           consultaRef.current = null;
           setLoading(false);
@@ -381,6 +428,25 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
   useEffect(() => {
     loadCatalogo(false);
   }, [loadCatalogo]);
+
+  const erroRef = useRef(erro);
+  erroRef.current = erro;
+
+  const tentarDeNovo = useCallback(() => {
+    loadCatalogo(true);
+    if (!clientCaixasCache.has(loja)) {
+      loadCaixas(true);
+    }
+  }, [loadCatalogo, loadCaixas, loja]);
+
+  useEffect(() => {
+    const aoVoltarOnline = () => {
+      if (erroRef.current) loadCatalogo(true);
+      if (!clientCaixasCache.has(loja)) loadCaixas(true);
+    };
+    window.addEventListener('online', aoVoltarOnline);
+    return () => window.removeEventListener('online', aoVoltarOnline);
+  }, [loadCatalogo, loadCaixas, loja]);
 
   // Com busca, conta quantos resultados a mesma busca tem nos outros formatos: a busca só
   // olha a aba aberta, e quem procura "caetano" em Discos não sabe que há CDs dele.
@@ -539,7 +605,13 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
       </header>
 
       <main id="conteudo">
-      {vitrine && semFiltro && <div className="vitrineTopo">{vitrine}</div>}
+      {vitrine && semFiltro && (
+        <div className="vitrineTopo">
+          <VitrineSecaoContext.Provider value={ehCelular && vitrineNoMeio ? 'abertura' : 'tudo'}>
+            {vitrine}
+          </VitrineSecaoContext.Provider>
+        </div>
+      )}
 
       {vitrine && (
         <div id="todo-o-estoque" className="edCaixaCab edEstoqueCab" data-todo-o-estoque>
@@ -603,9 +675,11 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
 
       <LinhaGeneros generos={generosDisponiveis} genero={genero} onGenero={handleGeneroChange} />
 
-      {vitrine && vitrineNoMeio && semFiltro && (
+      {vitrine && vitrineNoMeio && semFiltro && ehCelular && (
         <div className="vitrineMeio">
-          {vitrine}
+          <VitrineSecaoContext.Provider value="prateleiras">
+            {vitrine}
+          </VitrineSecaoContext.Provider>
           <div className="edCaixaCab" data-todo-o-estoque>
             <h2 className="edCaixaNum">Todo o estoque</h2>
           </div>
@@ -648,7 +722,7 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
           <p style={{ marginBottom: '8px', fontSize: '14px' }}>{erro}</p>
           <button
             type="button"
-            onClick={() => loadCatalogo(true)}
+            onClick={tentarDeNovo}
             style={{
               minHeight: '44px',
               padding: '0 18px',

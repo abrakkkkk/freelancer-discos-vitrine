@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { PiVinylRecord, PiDisc, PiFilmStrip, PiCassetteTape } from 'react-icons/pi';
 
 const memoryCoverCache = new Map();
@@ -26,6 +26,28 @@ export default function AlbumCover({
   const disableCovers = tipo === 'dvds' || tipo === 'vhs';
   const [resolvedUrl, setResolvedUrl] = useState(disableCovers ? null : capaUrl || null);
   const [error, setError] = useState(false);
+  const [visivel, setVisivel] = useState(priority);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (visivel || disableCovers || capaUrl || priority) return;
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisivel(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisivel(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visivel, disableCovers, capaUrl, priority]);
 
   useEffect(() => {
     setError(false);
@@ -35,6 +57,10 @@ export default function AlbumCover({
     }
     if (capaUrl) {
       setResolvedUrl(capaUrl);
+      return;
+    }
+    if (!visivel) {
+      setResolvedUrl(null);
       return;
     }
 
@@ -104,7 +130,7 @@ export default function AlbumCover({
       isMounted = false;
       controller.abort();
     };
-  }, [id, artista, titulo, ano, capaUrl, tipo]);
+  }, [id, artista, titulo, ano, capaUrl, tipo, visivel]);
 
   const containerStyle = fluid
     ? {
@@ -155,12 +181,13 @@ export default function AlbumCover({
 
   if (resolvedUrl && !error) {
     return (
-      <div style={containerStyle}>
+      <div ref={containerRef} style={containerStyle}>
         {renderIcon()}
         <img
           src={resolvedUrl}
           alt={`${artista ? `${artista} - ` : ''}${titulo || 'Capa'}`}
           loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
           fetchPriority={priority ? 'high' : undefined}
           style={{
             position: 'absolute',
@@ -177,7 +204,7 @@ export default function AlbumCover({
   }
 
   return (
-    <div style={containerStyle}>
+    <div ref={containerRef} style={containerStyle}>
       {renderIcon()}
       {(fluid || size >= 120) && (
         <span

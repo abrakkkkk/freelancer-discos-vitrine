@@ -18,7 +18,7 @@ export async function GET(request) {
     // Mesmo prazo do cache de contagem em memória (60 s): a CDN responde no lugar da função.
     return NextResponse.json(
       { caixas },
-      { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
+      { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=60' } }
     );
   } catch (error) {
     console.error('Erro no endpoint /api/caixas:', error);

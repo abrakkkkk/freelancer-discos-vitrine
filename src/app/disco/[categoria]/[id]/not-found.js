@@ -38,16 +38,16 @@ export default async function DiscoNaoEncontrado() {
         <Botao href="/lojas">Ver as caixas</Botao>
       </div>
 
-      {chegaram.length > 0 && (
+      {chegaram.length > 0 ? (
         <section aria-label="Chegaram agora">
           <h2 className="edCaixaNum" style={{ marginBottom: '12px' }}>
             Chegaram agora
           </h2>
           <CaixaEditorialClient itens={chegaram} porLetra={false} mostrarCaixa ondeBusca="nesta lista" />
         </section>
+      ) : (
+        <BarraEditorial />
       )}
-
-      <BarraEditorial />
     </div>
   );
 }

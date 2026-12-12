@@ -95,6 +95,7 @@
   display: flex;
   margin: -6px 0 10px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
@@ -531,6 +532,10 @@
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .edBarraItemAtivo {
@@ -1934,6 +1939,10 @@ body:has(.productDetailDialog) .sacolaAviso {
   color: var(--on-accent);
   font-size: 12px;
   font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .vlFaixaItem {
@@ -2041,6 +2050,7 @@ a.vlFaixaItem:focus-visible {
   grid-template-columns: none;
   grid-auto-columns: 160px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   padding-bottom: 4px;
 }

@@ -19,10 +19,11 @@ function lerTemaPreferido() {
   return 'dark';
 }
 
-function atualizarMetaThemeColor(tema) {
+function atualizarMetaThemeColor() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', tema === 'light' ? '#8b1e1e' : '#09090b');
+    // Mantém a barra de status alinhada à faixa superior vermelha (.vlFaixa) nos dois temas.
+    meta.setAttribute('content', '#8b1e1e');
   }
 }
 

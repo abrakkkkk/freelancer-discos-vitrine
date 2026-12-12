@@ -55,15 +55,16 @@ export default function DiscoEditorialClient({ item, vizinhos = [], faixas = nul
     </Botao>
   );
 
-  // Volta para onde o cliente estava se veio do próprio site; senão vai para o catálogo.
+  // Volta para onde o cliente estava se navegou dentro do site/PWA; senão vai para o catálogo.
   const voltar = () => {
-    let veioDoSite = false;
+    let veioDeFora = false;
     try {
-      veioDoSite = Boolean(document.referrer) && new URL(document.referrer).origin === window.location.origin;
+      veioDeFora = Boolean(document.referrer) && new URL(document.referrer).origin !== window.location.origin;
     } catch {
-      veioDoSite = false;
+      veioDeFora = false;
     }
-    if (window.history.length > 1 && veioDoSite) router.back();
+    const podeVoltar = Number(window.history.state?.idx) > 0 || (window.history.length > 1 && !veioDeFora);
+    if (podeVoltar) router.back();
     else router.push('/');
   };
 
