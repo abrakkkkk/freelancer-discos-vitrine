@@ -1,4 +1,5 @@
 import { formatCaixa } from './stringUtils';
+import { linkDoPedido, montarParamPedido, numeroDoPedido } from './pedido';
 
 // WhatsApp da loja, o mesmo da página Contato e do rodapé (LOJA.whatsapp).
 export const WHATSAPP_PHONE = '5585988817621';
@@ -18,7 +19,7 @@ export function formatPrice(valor) {
     .replace(/\u00a0/g, ' ');
 }
 
-export function formatWhatsAppMessage(itens = [], nome = '', bairro = '') {
+export function formatWhatsAppMessage(itens = [], nome = '', bairro = '', linkPedido = '') {
   const linhasItens = itens.map((item) => {
     const rotuloCaixa = formatCaixa(item.caixa, item.loja);
     const localizacao = [item.loja, rotuloCaixa !== '—' ? rotuloCaixa : null]
@@ -38,7 +39,9 @@ export function formatWhatsAppMessage(itens = [], nome = '', bairro = '') {
   const totalFmt = formatPrice(total);
 
   const partes = [
-    'Olá, Freelancer Discos! Tenho interesse nestes itens:',
+    linkPedido
+      ? `Olá, Freelancer Discos! Pedido nº ${numeroDoPedido(montarParamPedido(itens))}:`
+      : 'Olá, Freelancer Discos! Tenho interesse nestes itens:',
     '',
     ...linhasItens,
     '',
@@ -53,10 +56,16 @@ export function formatWhatsAppMessage(itens = [], nome = '', bairro = '') {
     partes.push(`Bairro: ${bairro.trim()}`);
   }
 
+  if (linkPedido) {
+    partes.push('', `Ver com fotos: ${linkPedido}`);
+  }
+
   return partes.join('\n');
 }
 
 export function generateWhatsAppUrl(itens = [], nome = '', bairro = '') {
-  const mensagem = formatWhatsAppMessage(itens, nome, bairro);
+  // No navegador, o link aponta para o próprio site aberto (produção ou teste).
+  const origem = typeof window !== 'undefined' ? window.location.origin : undefined;
+  const mensagem = formatWhatsAppMessage(itens, nome, bairro, linkDoPedido(itens, origem));
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(mensagem)}`;
 }

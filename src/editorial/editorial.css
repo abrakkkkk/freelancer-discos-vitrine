@@ -2896,3 +2896,74 @@ a.vlFaixaItem:focus-visible {
   border-color: var(--border-light);
   border-top-color: var(--accent);
 }
+
+/* Página do pedido (/pedido): link enviado no WhatsApp com os itens e as capas. */
+.pedidoPagina {
+  max-width: 720px;
+  padding: 16px 0 32px;
+}
+
+.pedidoLista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.pedidoItem {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  color: inherit;
+  text-decoration: none;
+}
+
+.pedidoItem:hover .pedidoItemTitulo {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pedidoItem:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.pedidoItemTexto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pedidoItemTitulo {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pedidoItemMeta {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.pedidoNota {
+  margin-top: 12px;
+}
+
+.pedidoTotal {
+  margin-top: 16px;
+  border-top: none;
+}
+
+.pedidoVazio {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}
