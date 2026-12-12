@@ -18,13 +18,13 @@ describe('link do pedido', () => {
     expect(lerParamPedido(undefined)).toEqual([]);
   });
 
-  it('vai na mensagem do WhatsApp com o ano do disco', () => {
+  it('vai na mensagem do WhatsApp com o número do pedido', () => {
     const itens = [{ id: 7, categoria: 'discos', artista: 'Belchior', titulo: 'Alucinação', ano: 1976, preco: 80 }];
     const link = linkDoPedido(itens);
     expect(link).toBe('https://freelancerdiscos.com.br/pedido?itens=discos-7');
     const msg = formatWhatsAppMessage(itens, '', '', link);
-    expect(msg).toContain('• Belchior - Alucinação (1976) - R$ 80,00');
-    expect(msg).toContain(`Ver com fotos: ${link}`);
+    expect(msg).toContain('• Belchior - Alucinação - R$ 80,00');
+    expect(msg).toContain(`Link do pedido: ${link}`);
     expect(msg).toContain(`Pedido nº ${numeroDoPedido('discos-7')}:`);
     expect(numeroDoPedido('discos-7')).toMatch(/^\d{5}$/);
     expect(numeroDoPedido('discos-7')).not.toBe(numeroDoPedido('discos-8'));

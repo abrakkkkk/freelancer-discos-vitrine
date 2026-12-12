@@ -29,10 +29,8 @@ export function formatWhatsAppMessage(itens = [], nome = '', bairro = '', linkPe
     const precoFmt = formatPrice(item.preco);
     const artistaPrefix = item.artista ? `${item.artista} - ` : '';
     const localStr = localizacao ? ` (${localizacao})` : '';
-    const ano = String(item.ano ?? '').trim();
-    const anoStr = /^\d{4}$/.test(ano) ? ` (${ano})` : '';
 
-    return `• ${artistaPrefix}${item.titulo}${anoStr}${localStr} - ${precoFmt}`;
+    return `• ${artistaPrefix}${item.titulo}${localStr} - ${precoFmt}`;
   });
 
   const total = itens.reduce((acc, item) => acc + (Number(item.preco) || 0), 0);
@@ -57,7 +55,7 @@ export function formatWhatsAppMessage(itens = [], nome = '', bairro = '', linkPe
   }
 
   if (linkPedido) {
-    partes.push('', `Ver com fotos: ${linkPedido}`);
+    partes.push('', `Link do pedido: ${linkPedido}`);
   }
 
   return partes.join('\n');
