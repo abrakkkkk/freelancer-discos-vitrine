@@ -94,12 +94,11 @@ export default function VitrineLoja({ vitrine }) {
               estoque
             </h2>
             <p className="vlAberturaTexto">
-              Confira nosso{' '}
+              <span>Confira nosso </span>
               <a href="#todo-o-estoque" className="vlAberturaLink" onClick={irParaEstoque}>
-                <span>catálogo completo</span>
-                <FiArrowDown size={14} className="vlSoCelular vlAberturaSeta" aria-hidden="true" />
+                catálogo completo
+                <FiArrowDown size={14} className="vlAberturaSeta" aria-hidden="true" />
               </a>
-              <span className="vlSoDesktop">.</span>
             </p>
           </div>
           <Pilha hero={vitrine.hero} />

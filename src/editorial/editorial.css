@@ -2015,28 +2015,35 @@ a.vlFaixaItem:focus-visible {
 
 .vlAbertura {
   display: grid;
-  gap: 12px;
-  margin-bottom: 32px;
-  padding: 24px 0 32px;
-  border-bottom: 1px solid var(--border-light);
+  gap: 14px;
+  margin-bottom: 0;
+  padding: 14px 0 18px;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
 }
 
 .vlAberturaTitulo {
   margin: 0;
   font-family: var(--font-editorial), var(--font-title);
-  font-size: 40px;
+  font-size: 30px;
   font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: 0;
+  line-height: 0.93;
+  letter-spacing: -0.015em;
   text-transform: uppercase;
   color: var(--text-strong);
 }
 
+.vlTituloNumero {
+  color: var(--accent-texto);
+}
+
 .vlAberturaTexto {
   max-width: 52ch;
-  margin: 0;
+  margin: 4px 0 0;
+  font-family: var(--font-body);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--text-muted);
 }
 
@@ -2079,16 +2086,18 @@ a.vlFaixaItem:focus-visible {
   }
 
   .vlAbertura {
-    /* O texto começa na mesma margem do logo e das prateleiras; a pilha ocupa a direita. */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 580px);
+    /* Abertura editorial aberta no fundo da página, com divisória inferior só no desktop. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
     align-items: center;
-    gap: 12px 48px;
-    padding: 12px 0 20px;
-    margin-bottom: 24px;
+    gap: 16px 48px;
+    padding: 36px 0 44px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border-light);
   }
 
   .vlAberturaTitulo {
-    font-size: 68px;
+    font-size: 74px;
+    line-height: 0.92;
   }
 
   .vlAberturaTexto {
@@ -2234,16 +2243,30 @@ a.vlFaixaItem:focus-visible {
 
 /* Link "catálogo completo" na abertura: leva até a seção "Todo o estoque". */
 .vlAberturaLink {
-  color: var(--link-abertura);
+  color: var(--text-strong);
+  font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--link-abertura-sublinhado);
-  text-underline-offset: 3px;
+  text-decoration-color: var(--border-light);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
   transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 .vlAberturaLink:hover {
-  color: var(--link-abertura-hover);
-  text-decoration-color: currentColor;
+  text-decoration-color: var(--text-strong);
+}
+
+.vlAberturaSeta {
+  display: inline-block;
+  vertical-align: -2px;
+  margin-left: 4px;
+  color: var(--text-muted);
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.vlAberturaLink:hover .vlAberturaSeta {
+  color: var(--text-strong);
+  transform: translateY(2px);
 }
 
 .vlAberturaLink:focus-visible {
@@ -2283,9 +2306,34 @@ a.vlFaixaItem:focus-visible {
   width: 36%;
   aspect-ratio: 1;
   overflow: hidden;
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-capa);
   background-color: var(--bg-card);
   box-shadow: var(--shadow-capa);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .vlPilha:hover .vlPilha1 { transform: rotate(-9deg) translate(-4px, -4px); }
+  .vlPilha:hover .vlPilha2 { transform: rotate(7deg) translate(4px, -4px); }
+  .vlPilha:hover .vlPilha3 { transform: rotate(6deg) translate(-4px, 4px); }
+  .vlPilha:hover .vlPilha4 { transform: rotate(-6deg) translate(4px, 4px); }
+
+  .vlPilhaCapa:hover {
+    z-index: 4;
+    border-color: var(--text-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vlPilhaCapa {
+    transition: border-color 0.15s ease;
+  }
+
+  .vlPilha:hover .vlPilha1 { transform: rotate(-7deg); }
+  .vlPilha:hover .vlPilha2 { transform: rotate(5deg); }
+  .vlPilha:hover .vlPilha3 { transform: rotate(4deg); }
+  .vlPilha:hover .vlPilha4 { transform: rotate(-4deg); }
 }
 
 .vlPilhaCapa img {
@@ -2319,7 +2367,7 @@ a.vlFaixaItem:focus-visible {
 /* No desktop a pilha abre mais na horizontal: fecha o vão central sem aumentar a altura do hero. */
 @media (min-width: 1024px) {
   .vlPilha {
-    aspect-ratio: 580 / 370;
+    aspect-ratio: 580 / 430;
   }
 
   .vlPilhaCapa {
@@ -2415,38 +2463,51 @@ a.vlFaixaItem:focus-visible {
     margin-bottom: 0;
   }
 
-  /* Hero compacto: texto à esquerda e a pilha menor à direita, inteira dentro da tela. */
+  /* Hero compacto: abertura limpa sem card, texto à esquerda e pilha à direita. */
   .edInicioMobile .vlAbertura {
-    grid-template-columns: minmax(0, 1fr) 46%;
+    grid-template-columns: minmax(0, 1fr) 44%;
     align-items: center;
-    gap: 12px;
+    gap: 16px;
     margin-bottom: 0;
-    padding: 16px 0 20px;
-    /* Sem divisória: logo abaixo vem a linha das abas. */
+    padding: 26px 0 30px;
     border-bottom: none;
   }
 
   .edInicioMobile .vlAberturaTextos {
-    gap: 8px;
+    gap: 14px;
   }
 
   .edInicioMobile .vlAberturaTitulo {
-    font-size: 32px;
+    font-size: 28px;
+    line-height: 0.94;
+    letter-spacing: -0.01em;
   }
 
-  /* No celular o número fica sozinho na primeira linha. */
+  /* No celular o número fica sozinho na primeira linha em escala maior. */
   .edInicioMobile .vlTituloNumero {
     display: block;
+    font-size: 44px;
+    line-height: 0.88;
+    margin-bottom: 2px;
   }
 
   .edInicioMobile .vlAberturaTexto {
-    font-size: 14px;
-    line-height: 1.4;
-    text-wrap: balance;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .edInicioMobile .vlAberturaLink {
+    font-size: 15px;
+    white-space: nowrap;
   }
 
   .edInicioMobile .vlPilha {
-    width: calc(100% - 6px);
+    width: 100%;
+    aspect-ratio: 440 / 380;
   }
 
   .edInicioMobile .edLinha,
