@@ -2447,7 +2447,7 @@ a.vlFaixaItem:focus-visible {
   }
 
   .edInicioMobile .vitrineTopo .vlVitrine {
-    margin-bottom: 16px;
+    margin-bottom: 6px;
   }
 
   .edInicioMobile .vitrineTopo .vlPrateleira,
@@ -2455,59 +2455,71 @@ a.vlFaixaItem:focus-visible {
     display: none;
   }
 
+  .edInicioMobile .edAbasCatalogo {
+    margin-bottom: 6px !important;
+  }
+
+  .edInicioMobile .edBuscaCatalogo {
+    margin-bottom: 6px !important;
+  }
+
+  .edInicioMobile .edGenerosLinha {
+    margin-bottom: 2px;
+  }
+
   .edInicioMobile .vitrineMeio {
-    margin-top: 32px;
+    margin-top: 14px;
   }
 
   .edInicioMobile .vitrineMeio .vlVitrine {
     margin-bottom: 0;
   }
 
-  /* Hero compacto: abertura limpa sem card, texto à esquerda e pilha à direita. */
+  /* Hero compacto: fluxo contínuo sem quebras forçadas e ritmo vertical enxuto no celular. */
   .edInicioMobile .vlAbertura {
     grid-template-columns: minmax(0, 1fr) 44%;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
     margin-bottom: 0;
-    padding: 26px 0 30px;
+    padding: 18px 0 20px;
     border-bottom: none;
   }
 
   .edInicioMobile .vlAberturaTextos {
-    gap: 14px;
+    gap: 18px;
   }
 
   .edInicioMobile .vlAberturaTitulo {
-    font-size: 28px;
+    font-size: 32px;
     line-height: 0.94;
     letter-spacing: -0.01em;
   }
 
-  /* No celular o número fica sozinho na primeira linha em escala maior. */
+  .edInicioMobile .vlAberturaTitulo br {
+    display: none;
+  }
+
   .edInicioMobile .vlTituloNumero {
-    display: block;
-    font-size: 44px;
-    line-height: 0.88;
-    margin-bottom: 2px;
+    display: inline;
+    font-size: inherit;
+    line-height: inherit;
+    margin-bottom: 0;
   }
 
   .edInicioMobile .vlAberturaTexto {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    font-size: 13px;
+    display: block;
+    font-size: 13.5px;
     line-height: 1.35;
   }
 
   .edInicioMobile .vlAberturaLink {
-    font-size: 15px;
-    white-space: nowrap;
+    font-size: inherit;
+    white-space: normal;
   }
 
   .edInicioMobile .vlPilha {
     width: 100%;
-    aspect-ratio: 440 / 380;
+    aspect-ratio: 440 / 390;
   }
 
   .edInicioMobile .edLinha,
