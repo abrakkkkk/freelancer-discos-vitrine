@@ -15,3 +15,12 @@ coverage
 
 # Cache do script de ranking (fãs dos artistas no Deezer)
 scripts/.cache/
+
+# Arquivos locais/efêmeros do Impeccable e ambiente
+.claude/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/live/roots.json
+.impeccable/live/inject-journal.json
+.impeccable/live/sessions/
+.impeccable/live/annotations/

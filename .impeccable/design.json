@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T19:09:30-03:00",
+  "title": "Design System: Freelancer Discos",
+  "extensions": {
+    "colorMeta": {
+      "carmim-profundo": {
+        "role": "primary",
+        "displayName": "Carmim Profundo",
+        "canonical": "#8b1e1e",
+        "tonalRamp": [
+          "oklch(22% 0.08 25)",
+          "oklch(31% 0.11 25)",
+          "oklch(41% 0.14 25)",
+          "oklch(50% 0.15 25)",
+          "oklch(60% 0.15 25)",
+          "oklch(72% 0.12 25)",
+          "oklch(84% 0.07 25)",
+          "oklch(94% 0.03 25)"
+        ]
+      },
+      "carmim-ativo": {
+        "role": "primary",
+        "displayName": "Carmim Ativo",
+        "canonical": "#a32424",
+        "tonalRamp": [
+          "oklch(24% 0.09 25)",
+          "oklch(34% 0.12 25)",
+          "oklch(46% 0.16 25)",
+          "oklch(55% 0.16 25)",
+          "oklch(65% 0.15 25)",
+          "oklch(76% 0.11 25)",
+          "oklch(86% 0.06 25)",
+          "oklch(95% 0.02 25)"
+        ]
+      },
+      "carmim-texto": {
+        "role": "primary",
+        "displayName": "Carmim Texto",
+        "canonical": "#e64545",
+        "tonalRamp": [
+          "oklch(26% 0.11 25)",
+          "oklch(38% 0.15 25)",
+          "oklch(50% 0.19 25)",
+          "oklch(62% 0.21 25)",
+          "oklch(70% 0.18 25)",
+          "oklch(80% 0.12 25)",
+          "oklch(89% 0.06 25)",
+          "oklch(96% 0.02 25)"
+        ]
+      },
+      "azul-cobalto": {
+        "role": "secondary",
+        "displayName": "Azul Cobalto",
+        "canonical": "#1d4ed8",
+        "tonalRamp": [
+          "oklch(22% 0.11 264)",
+          "oklch(32% 0.16 264)",
+          "oklch(45% 0.22 264)",
+          "oklch(55% 0.22 264)",
+          "oklch(66% 0.18 264)",
+          "oklch(77% 0.12 264)",
+          "oklch(88% 0.06 264)",
+          "oklch(95% 0.02 264)"
+        ]
+      },
+      "verde-floresta": {
+        "role": "secondary",
+        "displayName": "Verde Floresta",
+        "canonical": "#15803d",
+        "tonalRamp": [
+          "oklch(22% 0.08 148)",
+          "oklch(33% 0.11 148)",
+          "oklch(45% 0.14 148)",
+          "oklch(55% 0.15 148)",
+          "oklch(66% 0.14 148)",
+          "oklch(77% 0.10 148)",
+          "oklch(88% 0.05 148)",
+          "oklch(95% 0.02 148)"
+        ]
+      },
+      "verde-whatsapp": {
+        "role": "tertiary",
+        "displayName": "Verde WhatsApp",
+        "canonical": "#25d366",
+        "tonalRamp": [
+          "oklch(24% 0.08 148)",
+          "oklch(36% 0.12 148)",
+          "oklch(50% 0.16 148)",
+          "oklch(64% 0.19 148)",
+          "oklch(76% 0.20 148)",
+          "oklch(84% 0.14 148)",
+          "oklch(91% 0.08 148)",
+          "oklch(96% 0.03 148)"
+        ]
+      },
+      "onix-escuro": {
+        "role": "neutral",
+        "displayName": "Ônix Escuro",
+        "canonical": "#09090b",
+        "tonalRamp": [
+          "oklch(14% 0.005 285)",
+          "oklch(20% 0.006 285)",
+          "oklch(28% 0.008 285)",
+          "oklch(39% 0.008 285)",
+          "oklch(54% 0.008 285)",
+          "oklch(70% 0.006 285)",
+          "oklch(86% 0.004 285)",
+          "oklch(96% 0.002 285)"
+        ]
+      },
+      "carvao-superficie": {
+        "role": "neutral",
+        "displayName": "Carvão de Superfície",
+        "canonical": "#151518",
+        "tonalRamp": [
+          "oklch(16% 0.006 285)",
+          "oklch(22% 0.008 285)",
+          "oklch(31% 0.009 285)",
+          "oklch(43% 0.009 285)",
+          "oklch(57% 0.008 285)",
+          "oklch(72% 0.006 285)",
+          "oklch(87% 0.004 285)",
+          "oklch(96% 0.002 285)"
+        ]
+      },
+      "papel-claro": {
+        "role": "neutral",
+        "displayName": "Papel Claro (Tema Claro)",
+        "canonical": "#f5f5f4",
+        "tonalRamp": [
+          "oklch(18% 0.004 90)",
+          "oklch(28% 0.004 90)",
+          "oklch(40% 0.004 90)",
+          "oklch(54% 0.004 90)",
+          "oklch(68% 0.003 90)",
+          "oklch(80% 0.003 90)",
+          "oklch(90% 0.002 90)",
+          "oklch(97% 0.002 90)"
+        ]
+      },
+      "branco-puro": {
+        "role": "neutral",
+        "displayName": "Branco Puro",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(18% 0 0)",
+          "oklch(28% 0 0)",
+          "oklch(40% 0 0)",
+          "oklch(55% 0 0)",
+          "oklch(70% 0 0)",
+          "oklch(83% 0 0)",
+          "oklch(93% 0 0)",
+          "oklch(100% 0 0)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Abertura da vitrine com o contador total de discos em estoque."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Nomes de loja, números de caixa física e títulos de prateleira em caixa alta."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Títulos de página, cabeçalhos de detalhe do disco e localização em destaque."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Títulos de álbum nos cards, nomes de artista, descrições e textos de políticas."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Preços, localização de caixa, navegação inferior móvel e etiquetas sobre capas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-md",
+        "value": "0 4px 12px rgba(0, 0, 0, 0.5)",
+        "purpose": "Avisos flutuantes e pequenos elementos sobrepostos (no claro: 0 4px 14px rgba(9, 9, 11, 0.14))."
+      },
+      {
+        "name": "shadow-capa",
+        "value": "0 12px 28px rgba(0, 0, 0, 0.6)",
+        "purpose": "Capas soltas na pilha da abertura (no claro: 0 10px 24px rgba(9, 9, 11, 0.18))."
+      },
+      {
+        "name": "shadow-modal",
+        "value": "0 24px 60px rgba(0, 0, 0, 0.85)",
+        "purpose": "Modais de detalhe do disco e gaveta lateral da sacola (no claro: 0 20px 50px rgba(9, 9, 11, 0.22))."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-control",
+        "value": "0.15s ease",
+        "purpose": "Transição seca de cor de fundo, borda e texto em botões, abas e links."
+      },
+      {
+        "name": "ease-press",
+        "value": "0.1s ease",
+        "purpose": "Microdeslocamento vertical (1px) no clique de botões de ação e abas."
+      }
+    ],
+    "breakpoints": [
+      { "name": "xs-narrow", "value": "389px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "769px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão Primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal da vitrine (adicionar à sacola, confirmar filtro ou abrir sacola no desktop).",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">Adicionar à sacola</button>",
+      "css": ".ds-btn-primary { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: var(--radius-md, 8px); background-color: var(--accent, #8b1e1e); color: var(--text-strong, #ffffff); font-family: var(--font-body, 'Figtree', system-ui, sans-serif); font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background-color 0.15s ease, transform 0.1s ease; } .ds-btn-primary:hover { background-color: var(--accent-hover, #a32424); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--border-focus, #d4d4d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botão Secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ações de apoio com contorno estrutural sólido (abrir caixa, voltar, copiar link).",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">Ver caixa completa</button>",
+      "css": ".ds-btn-secondary { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--border-light, #2d2d35); border-radius: var(--radius-md, 8px); background-color: transparent; color: var(--text-strong, #ffffff); font-family: var(--font-body, 'Figtree', system-ui, sans-serif); font-size: 14px; font-weight: 500; line-height: 1.2; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease; } .ds-btn-secondary:hover { background-color: #1f1f24; border-color: #3f3f46; } .ds-btn-secondary:focus-visible { outline: 2px solid var(--border-focus, #d4d4d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botão WhatsApp",
+      "kind": "button",
+      "refersTo": "button-whatsapp",
+      "description": "Fechamento exclusivo de pedido enviando a sacola para o WhatsApp da loja.",
+      "html": "<button class=\"ds-btn-whatsapp\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/></svg>Pedir pelo WhatsApp</button>",
+      "css": ".ds-btn-whatsapp { min-height: 52px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: var(--radius-md, 8px); background-color: #25d366; color: var(--bg-overlay, #050506); font-family: var(--font-title, 'Barlow Condensed', system-ui, sans-serif); font-size: 18px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; cursor: pointer; transition: background-color 0.15s ease; } .ds-btn-whatsapp:hover { background-color: #2ee070; } .ds-btn-whatsapp:focus-visible { outline: 2px solid var(--border-focus, #d4d4d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Campo de Busca",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Busca principal do catálogo com ícone à esquerda e fonte 16px para evitar zoom no iOS.",
+      "html": "<div class=\"ds-search-wrap\"><svg class=\"ds-search-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Buscar artista, álbum ou caixa...\" aria-label=\"Buscar no estoque\" /></div>",
+      "css": ".ds-search-wrap { position: relative; width: 100%; max-width: 360px; } .ds-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-dim, #8a8a93); pointer-events: none; } .ds-search-input { width: 100%; height: 44px; padding: 0 14px 0 38px; background-color: var(--bg-input, #111114); border: 1px solid var(--border-light, #2d2d35); border-radius: var(--radius-md, 8px); color: var(--text-strong, #ffffff); font-family: var(--font-body, 'Figtree', system-ui, sans-serif); font-size: 16px; } .ds-search-input::placeholder { color: var(--text-dim, #8a8a93); } .ds-search-input:focus-visible { outline: 2px solid var(--border-focus, #d4d4d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Chip de Filtro Ativo",
+      "kind": "chip",
+      "refersTo": "chip-active",
+      "description": "Pílula removível que indica filtros ativos no catálogo móvel.",
+      "html": "<button class=\"ds-chip-active\" type=\"button\">Loja 1 <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button>",
+      "css": ".ds-chip-active { min-height: 32px; padding: 0 8px 0 12px; display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: var(--radius-pill, 999px); background-color: var(--accent, #8b1e1e); color: var(--text-strong, #ffffff); font-family: var(--font-body, 'Figtree', system-ui, sans-serif); font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color 0.15s ease; } .ds-chip-active:hover { background-color: var(--accent-hover, #a32424); } .ds-chip-active:focus-visible { outline: 2px solid var(--border-focus, #d4d4d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Card de Disco",
+      "kind": "card",
+      "refersTo": "card-disco",
+      "description": "Unidade central do catálogo com cantos concêntricos (12px/8px/4px), localização física e preço.",
+      "html": "<article class=\"ds-record-card\"><div class=\"ds-record-cover\"><span class=\"ds-record-badge\">IMPORTADO</span></div><div class=\"ds-record-body\"><span class=\"ds-record-artist\">Fagner</span><h3 class=\"ds-record-title\">Manera Fru Fru, Manera</h3><div class=\"ds-record-loc\"><span class=\"ds-store-dot\"></span>CAIXA 05 <span class=\"ds-record-store\">· LOJA 1</span></div></div><div class=\"ds-record-foot\"><span class=\"ds-record-price\">R$ 120,00</span><button class=\"ds-record-add\" type=\"button\" aria-label=\"Adicionar à sacola\">+</button></div></article>",
+      "css": ".ds-record-card { width: 196px; display: flex; flex-direction: column; gap: 10px; padding: 8px; background-color: var(--bg-card, #151518); border: 1px solid var(--border-light, #2d2d35); border-radius: var(--radius-lg, 12px); color: var(--text, #e4e4e7); font-family: var(--font-body, 'Figtree', system-ui, sans-serif); transition: background-color 0.15s ease; } .ds-record-card:hover { background-color: var(--bg-card-hover, #18181c); } .ds-record-cover { position: relative; aspect-ratio: 1 / 1; border-radius: var(--radius-capa, 4px); background-color: #232328; } .ds-record-badge { position: absolute; top: 8px; left: 8px; padding: 2px 6px; border-radius: var(--radius-etiqueta, 2px); background-color: var(--badge-label, #4c3d63); color: #ffffff; font-family: var(--font-title, 'Barlow Condensed', system-ui, sans-serif); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; } .ds-record-body { display: flex; flex-direction: column; gap: 3px; } .ds-record-artist { font-size: 13px; color: var(--text-muted, #a1a1aa); } .ds-record-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--text-strong, #ffffff); } .ds-record-loc { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-family: var(--font-title, 'Barlow Condensed', system-ui, sans-serif); font-size: 15px; font-weight: 700; letter-spacing: 0.02em; color: var(--text-strong, #ffffff); } .ds-store-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--loja-1, #8b1e1e); } .ds-record-store { font-weight: 600; color: var(--text-muted, #a1a1aa); } .ds-record-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; border-top: 1px solid var(--border, #232328); } .ds-record-price { font-family: var(--font-title, 'Barlow Condensed', system-ui, sans-serif); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-strong, #ffffff); } .ds-record-add { width: 34px; height: 34px; border: none; border-radius: var(--radius-md, 8px); background-color: var(--accent, #8b1e1e); color: #ffffff; font-size: 18px; font-weight: 700; cursor: pointer; } .ds-record-add:hover { background-color: var(--accent-hover, #a32424); } .ds-record-add:focus-visible { outline: 2px solid var(--border-focus, #d4d4d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Cabeçalho de Caixa Física",
+      "kind": "custom",
+      "description": "Divisória editorial que espelha as caixas numeradas da Loja 1 (carmim) e Loja 2 (azul).",
+      "html": "<div class=\"ds-box-head\"><h2 class=\"ds-box-num\">CAIXA 05</h2><span class=\"ds-box-meta\"><span class=\"ds-box-dot\"></span>Loja 1 · MPB e Nordeste</span><a class=\"ds-box-link\" href=\"#\">Abrir caixa</a></div>",
+      "css": ".ds-box-head { position: relative; display: flex; align-items: flex-end; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-light, #2d2d35); font-family: var(--font-body, 'Figtree', system-ui, sans-serif); } .ds-box-num { position: relative; margin: 0; font-family: var(--font-title, 'Barlow Condensed', system-ui, sans-serif); font-size: 32px; font-weight: 700; line-height: 1; text-transform: uppercase; color: var(--text-strong, #ffffff); } .ds-box-num::after { content: ''; position: absolute; left: 0; right: 0; bottom: -10px; height: 3px; background-color: var(--accent, #8b1e1e); } .ds-box-meta { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--text-muted, #a1a1aa); } .ds-box-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--loja-1, #8b1e1e); } .ds-box-link { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; color: var(--text-muted, #a1a1aa); font-size: 14px; font-weight: 500; text-decoration: none; } .ds-box-link:hover { color: var(--text-strong, #ffffff); } .ds-box-link:focus-visible { outline: 2px solid var(--border-focus, #d4d4d8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Barra de Navegação Móvel",
+      "kind": "nav",
+      "description": "Navegação inferior fixa em Ônix Escuro com indicador carmim de 3px no topo do item ativo.",
+      "html": "<nav class=\"ds-bottom-nav\" aria-label=\"Navegação principal\"><a class=\"ds-nav-item ds-nav-active\" href=\"#\">Início</a><a class=\"ds-nav-item\" href=\"#\">Caixas</a><a class=\"ds-nav-item\" href=\"#\">Gêneros</a><button class=\"ds-nav-item\" type=\"button\">Sacola <span class=\"ds-nav-count\">2</span></button></nav>",
+      "css": ".ds-bottom-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 420px; height: 64px; background-color: var(--bg, #09090b); border-top: 1px solid var(--border-light, #2d2d35); } .ds-nav-item { position: relative; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; background: transparent; color: var(--text-muted, #a1a1aa); font-family: var(--font-title, 'Barlow Condensed', system-ui, sans-serif); font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; cursor: pointer; } .ds-nav-item:hover { color: var(--text-strong, #ffffff); } .ds-nav-active { color: var(--text-strong, #ffffff); } .ds-nav-active::before { content: ''; position: absolute; top: -1px; left: 18%; right: 18%; height: 3px; background-color: var(--accent, #8b1e1e); } .ds-nav-count { min-width: 18px; padding: 1px 5px; border-radius: var(--radius-pill, 999px); background-color: var(--accent, #8b1e1e); color: #ffffff; font-family: var(--font-body, 'Figtree', system-ui, sans-serif); font-size: 11px; font-weight: 800; } .ds-nav-item:focus-visible { outline: 2px solid var(--border-focus, #d4d4d8); outline-offset: -2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Bancada do Garimpo",
+    "overview": "O sistema visual da Freelancer Discos traduz a experiência física de garimpar caixas de discos para uma vitrine editorial de alto contraste — escura por padrão, com alternância persistente para tema claro em papel neutro (#f5f5f4). Nos dois temas, a interface recua em superfícies sólidas para que a arte das capas, o preço e a localização física do exemplar (loja e caixa numerada) conduzam a atenção sem competição.\n\nA linguagem combina sinalização física de loja — títulos em caixa alta condensada, traços curtos de cor por loja e números alinhados em coluna — com controles utilitários de toque generoso. A prioridade central é a hierarquização intencional: nem tudo precisa compartilhar a mesma cor, borda ou tamanho, desde que cada diferença visual traduza um nível real de importância na tela. O sistema rejeita expressamente superfícies translúcidas ou efeitos de vidro fosco, assim como a estética ruidosa de marketplace genérico.",
+    "keyCharacteristics": [
+      "Hierarquia visual intencional: cor, borda e escala variam conforme o papel de cada elemento, nunca por uniformidade mecânica.",
+      "Superfícies 100% sólidas e opacas sobre fundo escuro contínuo, sem backdrop-filter nem fundos semitransparentes.",
+      "Sinalização editorial em caixa alta condensada para caixas, prateleiras, lojas e valores numéricos.",
+      "Codificação cromática disciplinada que separa ação principal, lojas físicas e fechamento no WhatsApp.",
+      "Geometria concêntrica entre painel do disco (12px), espaçamento interno (8px) e capa quase quadrada (4px).",
+      "Controles utilitários, firmes e táteis com alvos mínimos de 44px para uso confortável no celular e no computador."
+    ],
+    "rules": [
+      {
+        "name": "The Solid Surface Rule",
+        "body": "Nenhuma superfície do sistema usa backdrop-filter nem background/background-color com rgba() ou hsla(). Toda camada é opaca e construída por contraste tonal sólido (regra auditada automaticamente nos testes).",
+        "section": "colors"
+      },
+      {
+        "name": "The Store Signal Rule",
+        "body": "Carmim Profundo, Azul Cobalto e Verde Floresta têm significado espacial fixo (Loja 1, Loja 2 e Anexo). Não reutilize Azul Cobalto ou Verde Floresta em elementos decorativos ou ações genéricas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Condensed Wayfinding Rule",
+        "body": "Barlow Condensed em caixa alta é reservada para sinalização estrutural (lojas, caixas, prateleiras, preços, navegação inferior e abertura). Nomes de artistas, metadados longos e textos corridos ficam sempre em Figtree em grafia normal.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Counter Rule",
+        "body": "Contadores de estoque, preços, horários e números de telefone usam font-variant-numeric: tabular-nums para evitar saltos horizontais e facilitar a leitura em grade.",
+        "section": "typography"
+      },
+      {
+        "name": "The Purposeful Hierarchy Rule",
+        "body": "Nem todo elemento precisa ter a mesma cor, borda ou tamanho; variação de peso, contorno e escala é intencional para guiar o olhar, mas toda diferença visual precisa corresponder a um nível real de prioridade na tarefa.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Cards, campos e barras em repouso nunca usam sombra para parecer elevados. A separação visual no plano da página é resolvida por contraste de superfície sólida e borda de 1px.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Concentric Sleeve Rule",
+        "body": "Todo card de disco usa raio externo de 12px com 8px de padding interno para que a capa quadrada interna tenha exatamente 4px de raio (12 - 8 = 4), mantendo cantos perfeitamente concêntricos.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do diferenciar cor, borda e tamanho conforme o papel e a prioridade do elemento, mantendo uma hierarquia legível em vez de nivelar tudo no mesmo peso visual.",
+      "Do manter todas as superfícies opacas usando exclusivamente os tokens de :root, preservando contraste alto para leitura de títulos, preços e caixas.",
+      "Do preservar a geometria concêntrica (12px no card, 8px de padding, 4px na capa) e o alvo mínimo de toque de 44px em botões, links de navegação e atalhos.",
+      "Do usar Barlow Condensed em caixa alta e tabular-nums para sinalização de caixas, lojas, preços e contadores, deixando artistas e textos corridos em Figtree.",
+      "Do reservar o traço/ponto azul (#1d4ed8) para a Loja 2, verde (#15803d) para o Anexo e verde WhatsApp (#25d366) exclusivamente para o envio de pedido."
+    ],
+    "donts": [
+      "Don't usar backdrop-filter, glassmorphism ou background/background-color com rgba() ou hsla() em superfícies (quebra a identidade editorial e a auditoria de estilos).",
+      "Don't adicionar sombras difusas em cards de catálogo em repouso ou bordas/selos promocionais ruidosos típicos de marketplace genérico.",
+      "Don't usar #8b1e1e para texto corrido sobre fundo escuro — use sempre #e64545 para links/texto em vermelho com contraste acessível.",
+      "Don't aplicar font-size menor que 16px em campos de texto de busca no celular (dispara zoom indesejado no Safari iOS)."
+    ]
+  }
+}
