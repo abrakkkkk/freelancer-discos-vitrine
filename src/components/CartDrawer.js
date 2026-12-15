@@ -320,6 +320,7 @@ export default function CartDrawer({
 
         {itens.length > 0 && (
           <div
+            className="cartFecho"
             style={{
               paddingTop: '12px',
               borderTop: '1px solid var(--border)',

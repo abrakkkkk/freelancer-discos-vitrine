@@ -18,7 +18,7 @@ import { ESTADO_PADRAO, lerEstadoDaUrl, montarQueryDoEstado } from '@/utils/cata
 import Botao from '@/components/Botao';
 import BuscaTopo from './BuscaTopo';
 import { TotalEstoqueContext } from './totalEstoque';
-import { VitrineSecaoContext } from './VitrineLoja';
+import { VitrineAbrirContext, VitrineSecaoContext } from './VitrineLoja';
 
 const CLIENT_CACHE_TTL_MS = 60 * 1000;
 const FETCH_TIMEOUT_MS = 10 * 1000;
@@ -580,8 +580,13 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
     if (Math.abs(deslocou) > 1) window.scrollBy({ top: deslocou, behavior: 'instant' });
   }, [semFiltro, vitrineNoMeio]);
 
+  const abrirDaVitrine = useCallback((item) => {
+    setDetailItem({ ...item, categoria: item.categoria || 'discos' });
+  }, []);
+
   return (
     <TotalEstoqueContext.Provider value={semFiltro && !loading && !erro && total ? total : null}>
+    <VitrineAbrirContext.Provider value={abrirDaVitrine}>
     <div className={`pageContainer ${className}`.trim()}>
       <header className="storeHeader">
         <Link href="/" onClick={irParaInicio} className="headerBrandLink" aria-label="Freelancer Discos — Página inicial">
@@ -596,7 +601,7 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
           <BuscaTopo
             busca={busca}
             onBuscaChange={handleBuscaChange}
-            placeholder="Buscar por artista ou álbum"
+            placeholder="Artista ou álbum"
             rotulo={`Buscar em ${(NOME_CONTAGEM[categoria] || NOME_CONTAGEM.discos)[1]}`}
           />
         )}
@@ -729,7 +734,7 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
               backgroundColor: 'var(--accent)',
               border: 'none',
               borderRadius: '8px',
-              color: 'var(--text-strong)',
+              color: 'var(--on-accent)',
               fontSize: '14px',
               fontWeight: 600,
               cursor: 'pointer',
@@ -796,6 +801,7 @@ function Catalogo({ vitrine = null, vitrineNoMeio = false, className = '' }) {
 
       <BarraEditorial />
     </div>
+    </VitrineAbrirContext.Provider>
     </TotalEstoqueContext.Provider>
   );
 }

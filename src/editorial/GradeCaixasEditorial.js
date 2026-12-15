@@ -46,8 +46,9 @@ export default function GradeCaixasEditorial({ caixas = [], lojaSlug, nomeLoja }
           {filtradas.map((cx) => {
             const numero = String(cx.label).replace(/^caixa\s*/i, '');
             const vazia = !cx.total;
+            const larga = !/^\d+[a-z]?$/i.test(numero.trim());
             return (
-              <li key={cx.caixa}>
+              <li key={cx.caixa} className={larga ? 'edCaixaLarga' : undefined}>
                 <Link
                   href={ed(`/lojas/${lojaSlug}/${encodeURIComponent(cx.caixa)}`)}
                   className={`edCaixa tabularNums ${vazia ? 'edCaixaVazia' : ''}`}

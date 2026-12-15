@@ -268,7 +268,7 @@
 
 .edLocalLoja {
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .edLocalLoja::before {
@@ -278,10 +278,6 @@
 
 .edLocal + .edAcao {
   margin-top: 0;
-}
-
-.edLocalLoja {
-  color: var(--text);
 }
 
 .edLocal-detalhe {
@@ -430,6 +426,10 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 6px;
+}
+
+.edCaixaLarga {
+  grid-column: span 2;
 }
 
 .edCaixa {
@@ -590,12 +590,8 @@ body:has(.edPagina) .sacolaAvisoTexto strong {
 }
 
 body:has(.edPagina) .productDetailDialog h2 {
-  font-size: 20px !important;
+  font-size: 28px !important;
   line-height: 1.05 !important;
-}
-
-/* Só o título do disco em caixa alta; "Sua Sacola" mantém a grafia. */
-body:has(.edPagina) .productDetailDialog h2 {
   text-transform: uppercase;
 }
 
@@ -717,7 +713,8 @@ body:has(.productDetailDialog) .sacolaAviso {
   aspect-ratio: 1 / 1;
   padding: 16px;
   border-radius: var(--radius-lg);
-  background-color: var(--text-strong);
+  background-color: var(--on-accent);
+  border: 1px solid var(--border-light);
 }
 
 .edQrEndereco {
@@ -886,6 +883,10 @@ body:has(.productDetailDialog) .sacolaAviso {
   border: 0;
   display: block;
   filter: invert(0.9) hue-rotate(180deg) saturate(0.7);
+}
+
+:root[data-theme='light'] .edContatoMapa iframe {
+  filter: none;
 }
 
 /* Computador (1024px ou mais). Abaixo disso nada muda: as peças extras ficam escondidas
@@ -2413,10 +2414,10 @@ a.vlFaixaItem:focus-visible {
   .vlFaixa {
     display: flex;
     flex-wrap: nowrap;
-    gap: 8px;
+    gap: 6px;
     min-height: 32px;
-    padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
-    font-size: 11.5px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+    font-size: 12px;
     line-height: 1.2;
   }
 
@@ -2438,7 +2439,7 @@ a.vlFaixaItem:focus-visible {
 
   .vlFaixa .vlFaixaFechada {
     padding: 2px 5px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .edInicioMobile .vitrineTopo .vlVitrine,
@@ -2834,17 +2835,17 @@ a.vlFaixaItem:focus-visible {
 @media (min-width: 1024px) {
   .rodapeLoja {
     display: block;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 24px 32px;
+    width: 100%;
   }
 
   .rodapeLojaLinha {
+    max-width: 1200px;
+    margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 24px;
-    padding-top: 20px;
+    padding: 20px 24px 32px;
     border-top: 1px solid var(--border-light);
     font-size: 14px;
     color: var(--text-muted);
@@ -2894,25 +2895,48 @@ a.vlFaixaItem:focus-visible {
     outline-offset: 2px;
     border-radius: var(--radius-etiqueta);
   }
+
+  :root[data-theme='light'] .rodapeLoja {
+    position: relative;
+    z-index: 2;
+    background-color: var(--header-bg);
+    border-top: 1px solid var(--header-border);
+    box-shadow: var(--shadow-chrome-bottom);
+    margin-top: 24px;
+  }
+
+  :root[data-theme='light'] .rodapeLojaLinha {
+    border-top: none;
+    padding: 16px 24px 20px;
+    color: var(--header-text-muted);
+  }
+
+  :root[data-theme='light'] .rodapeLojaNome {
+    color: var(--header-text);
+  }
+
+  :root[data-theme='light'] .rodapeLojaLink {
+    color: var(--header-text-muted);
+  }
+
+  :root[data-theme='light'] .rodapeLojaLink:hover {
+    color: var(--header-text);
+  }
+
+  :root[data-theme='light'] .rodapeLojaLink:focus-visible {
+    outline-color: #d4d4d8;
+  }
 }
 
 @media (min-width: 1280px) {
-  .rodapeLoja {
+  .rodapeLojaLinha {
     max-width: 1320px;
   }
 }
 
-/* Alternância de tema (Sol/Lua) e logo adaptada ao tema claro */
+/* Alternância de tema (Sol/Lua) — cabeçalho escuro nos dois temas preserva logo.png */
 .logoTemaClaro {
   display: none;
-}
-
-:root[data-theme='light'] .logoTemaEscuro {
-  display: none;
-}
-
-:root[data-theme='light'] .logoTemaClaro {
-  display: block;
 }
 
 .temaToggleBtn {
@@ -2933,11 +2957,11 @@ a.vlFaixaItem:focus-visible {
 .temaToggleBtn:hover {
   background-color: var(--header-btn-hover);
   color: var(--header-text);
-  border-color: var(--border-hover);
+  border-color: var(--header-input-border);
 }
 
 .temaToggleBtn:focus-visible {
-  outline: 2px solid var(--border-focus);
+  outline: 2px solid #d4d4d8;
   outline-offset: 2px;
 }
 
@@ -2951,14 +2975,231 @@ a.vlFaixaItem:focus-visible {
   }
 }
 
-/* No tema claro, a barra inferior mobile e foco acompanham a paleta clara */
+/* Tema claro ("Moldura de Vinil"): cabeçalho Ônix full-bleed com sombra de elevação, barra mobile Ônix e Sacola em 3 camadas */
+.edPagina {
+  flex: 1 0 auto;
+}
+
+:root[data-theme='light'] .edPagina {
+  overflow-x: clip;
+}
+
+:root[data-theme='light'] .storeHeader {
+  position: relative;
+  z-index: 2;
+  margin-top: -16px;
+  padding: 19px 2px;
+  border-bottom: none;
+  color: var(--header-text);
+}
+
+:root[data-theme='light'] .storeHeader::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background-color: var(--header-bg);
+  border-bottom: 1px solid var(--header-border);
+  box-shadow: var(--shadow-chrome-top);
+  z-index: -1;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  :root[data-theme='light'] .storeHeader {
+    margin-top: -12px;
+    padding: 15px 2px;
+  }
+}
+
+@media (min-width: 769px) {
+  :root[data-theme='light'] .storeHeader {
+    margin-top: -20px;
+    padding: 21px 2px;
+  }
+}
+
+:root[data-theme='light'] .storeHeader .headerTitle {
+  color: var(--header-text);
+}
+
+:root[data-theme='light'] .storeHeader .headerSubtitle {
+  color: var(--header-text-muted);
+}
+
+:root[data-theme='light'] .storeHeader .edNavDesktop .desktopNavLink {
+  color: var(--header-text-muted);
+}
+
+:root[data-theme='light'] .storeHeader .edNavDesktop .desktopNavLink:hover,
+:root[data-theme='light'] .storeHeader .edNavDesktop .desktopNavLinkActive,
+:root[data-theme='light'] .storeHeader .edNavDesktop .desktopNavLinkActive:hover {
+  color: var(--header-text);
+}
+
+:root[data-theme='light'] .storeHeader .edNavDesktop .desktopNavLink:focus-visible,
+:root[data-theme='light'] .storeHeader .edNavDesktop .desktopNavCartBtn:focus-visible,
+:root[data-theme='light'] .storeHeader .headerBrandLink:focus-visible,
+:root[data-theme='light'] .storeHeader .headerLogoLink:focus-visible {
+  outline-color: #d4d4d8;
+}
+
+:root[data-theme='light'] .storeHeader .edBuscaTopo .fieldInput {
+  background-color: var(--header-input-bg);
+  border-color: var(--header-input-border);
+  color: var(--header-text);
+}
+
+:root[data-theme='light'] .storeHeader .edBuscaTopo .fieldInput::placeholder {
+  color: var(--header-text-muted);
+}
+
+:root[data-theme='light'] .storeHeader .edBuscaTopo .fieldInput:focus {
+  border-color: #d4d4d8;
+}
+
+:root[data-theme='light'] .storeHeader .edBuscaTopoIcone,
+:root[data-theme='light'] .storeHeader .atalhoBusca,
+:root[data-theme='light'] .storeHeader .inputClearBtn {
+  color: var(--header-text-muted);
+}
+
+:root[data-theme='light'] .storeHeader .atalhoBusca {
+  border-color: var(--header-input-border);
+  background-color: var(--header-bg);
+}
+
+:root[data-theme='light'] .storeHeader .botao--icone,
+:root[data-theme='light'] .storeHeader .voltarLink {
+  background-color: var(--header-input-bg);
+  border-color: var(--header-input-border);
+  color: var(--header-text);
+}
+
+:root[data-theme='light'] .storeHeader .botao--icone:hover,
+:root[data-theme='light'] .storeHeader .voltarLink:hover {
+  background-color: var(--header-btn-hover);
+  border-color: #3f3f46;
+}
+
+/* Barra inferior mobile permanece em Ônix (#09090b) conforme DESIGN.md */
 :root[data-theme='light'] .edBarra {
-  background-color: var(--bg-card);
-  border-top-color: var(--border);
+  background-color: var(--header-bg);
+  border-top-color: var(--header-border);
+  box-shadow: var(--shadow-chrome-bottom);
+}
+
+:root[data-theme='light'] .edBarraItem {
+  color: var(--header-text-muted);
 }
 
 :root[data-theme='light'] .edBarraItemAtivo {
-  color: var(--accent-texto);
+  color: var(--header-text);
+}
+
+/* Sacola em 3 camadas no tema claro: topo Ônix, lista branca, fechamento papel pedra */
+:root[data-theme='light'] .cartDrawerPanel {
+  overflow: hidden;
+}
+
+/* Barra lateral de filtros no tema claro: Ficha Branca Firme com leitura nítida sobre o papel pedra */
+@media (min-width: 1024px) {
+  :root[data-theme='light'] .edLateral {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 14px 12px;
+    box-shadow: var(--shadow-painel);
+  }
+
+  :root[data-theme='light'] .edLateral .edLatGrupoLoja .edLatEscolhas {
+    gap: 5px;
+  }
+
+  :root[data-theme='light'] .edLateral .edLatGrupoLoja .edLatEscolha {
+    padding: 0 5px;
+    gap: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  :root[data-theme='light'] .edLateral .edLatTitulo {
+    color: var(--text-strong);
+  }
+
+  :root[data-theme='light'] .edLateral .edLatOpcao {
+    color: var(--text-strong);
+    font-weight: 500;
+  }
+
+  :root[data-theme='light'] .edLateral .edLatOpcao:hover {
+    background-color: var(--bg);
+  }
+
+  :root[data-theme='light'] .edLateral .edLatOpcaoExtra {
+    color: #18181b;
+    background-color: var(--bg);
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+
+  :root[data-theme='light'] .edLateral .edLatOpcaoAtiva .edLatOpcaoExtra {
+    background-color: var(--accent-hover);
+    color: var(--on-accent);
+  }
+
+  :root[data-theme='light'] .edLateral .edLatDica {
+    color: var(--text-muted);
+  }
+
+  :root[data-theme='light'] .edLateral .edLatLimpar {
+    color: var(--accent-texto);
+    font-weight: 700;
+  }
+
+  :root[data-theme='light'] .edLateral .edLatEscolha:not(.edLatEscolhaAtiva) {
+    background-color: #f7f7f5;
+    border-color: var(--border-light);
+    color: var(--text-strong);
+    font-weight: 600;
+  }
+}
+
+:root[data-theme='light'] .cartTopo {
+  margin: -16px -16px 0;
+  padding: 16px;
+  background-color: var(--header-bg);
+  border-bottom-color: var(--header-border);
+}
+
+:root[data-theme='light'] .cartTopoTitulo h2 {
+  color: var(--header-text);
+}
+
+:root[data-theme='light'] .cartContagem {
+  color: var(--header-text-muted);
+}
+
+:root[data-theme='light'] .cartTopo .botao {
+  background-color: var(--header-input-bg);
+  border-color: var(--header-input-border);
+  color: var(--header-text);
+}
+
+:root[data-theme='light'] .cartTopo .botao:hover {
+  background-color: var(--header-btn-hover);
+  border-color: #3f3f46;
+}
+
+:root[data-theme='light'] .cartFecho {
+  margin: 0 -16px calc(-16px - env(safe-area-inset-bottom, 16px));
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom, 16px));
+  background-color: var(--bg);
+  border-top-color: var(--border-light);
 }
 
 :root[data-theme='light'] .edPagina {
@@ -2969,15 +3210,101 @@ a.vlFaixaItem:focus-visible {
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-top: 3px solid var(--accent);
+  box-shadow: var(--shadow-card);
   padding: 12px 14px;
   margin-bottom: 4px;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.18s ease;
 }
 
 :root[data-theme='light'] body:has(.edPagina) .sheetLocal:hover {
   background-color: var(--bg-card-hover);
   border-color: var(--border-light);
   border-top-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Sistema de elevação sutil no tema claro: separa cards, caixas, controles e mapas do papel pedra */
+:root[data-theme='light'] .edLinha,
+:root[data-theme='light'] .edLoja,
+:root[data-theme='light'] .edCaixa:not(.edCaixaVazia),
+:root[data-theme='light'] .edQr,
+:root[data-theme='light'] .edContatoMapa {
+  box-shadow: var(--shadow-card);
+}
+
+:root[data-theme='light'] .edCaixa:not(.edCaixaVazia) {
+  background-color: var(--bg-card);
+}
+
+:root[data-theme='light'] .edLinha,
+:root[data-theme='light'] .edLoja,
+:root[data-theme='light'] .edCaixa:not(.edCaixaVazia) {
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.18s ease;
+}
+
+@media (hover: hover) {
+  :root[data-theme='light'] .edLinha:hover,
+  :root[data-theme='light'] .edLoja:hover,
+  :root[data-theme='light'] .edCaixa:not(.edCaixaVazia):hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+:root[data-theme='light'] .edPagina .fieldInput,
+:root[data-theme='light'] .edPagina .fieldSelect,
+:root[data-theme='light'] .paginacao .botao:not(:disabled) {
+  box-shadow: var(--shadow-controle);
+}
+
+:root[data-theme='light'] .storeHeader .fieldInput {
+  box-shadow: none;
+}
+
+/* Página individual do disco (/disco/[categoria]/[id]) no tema claro — editorial limpo, sem excesso de cards */
+:root[data-theme='light'] .edDiscoTrilha .botao {
+  background-color: var(--bg-card);
+  border-color: var(--border-light);
+  box-shadow: var(--shadow-controle);
+}
+
+:root[data-theme='light'] .edDiscoCapa > div {
+  box-shadow: var(--shadow-capa-destaque);
+  border: 1px solid var(--border);
+}
+
+:root[data-theme='light'] .edDiscoPreco {
+  margin-bottom: 14px;
+}
+
+:root[data-theme='light'] .edDiscoFicha .specRow dt {
+  color: var(--text-muted);
+}
+
+:root[data-theme='light'] .edDiscoFicha .edDiscoSacola {
+  box-shadow: var(--shadow-card);
+}
+
+@media (hover: hover) {
+  :root[data-theme='light'] .edDiscoFicha .edDiscoSacola:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+@media (min-width: 1280px) {
+  :root[data-theme='light'] .edDiscoFaixas {
+    padding-left: 28px;
+    border-left: 1px solid var(--border);
+  }
+}
+
+:root[data-theme='light'] .edDiscoFaixas .faixasLadoTitulo {
+  color: var(--text-strong);
+  border-bottom-color: var(--border);
+}
+
+:root[data-theme='light'] .edDiscoFaixas .faixaNumero {
+  color: var(--text-muted);
+  font-weight: 600;
 }
 
 /* Página do pedido (/pedido): link enviado no WhatsApp com os itens e as capas. */

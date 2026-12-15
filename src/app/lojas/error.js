@@ -32,7 +32,7 @@ export default function LojasError({ error, reset, retry }) {
           borderRadius: 'var(--radius-lg)',
         }}
       >
-        <FiAlertTriangle size={28} color="#d4a373" aria-hidden="true" />
+        <FiAlertTriangle size={28} color="var(--accent-texto)" aria-hidden="true" />
         <h1 className="headerTitle">Não foi possível carregar</h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '14px', maxWidth: '320px' }}>
           Houve uma falha ao consultar o estoque. Tente de novo em alguns segundos.

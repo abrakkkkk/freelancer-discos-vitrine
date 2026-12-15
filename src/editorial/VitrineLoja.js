@@ -3,6 +3,7 @@
 import { createContext, useContext } from 'react';
 
 export const VitrineSecaoContext = createContext('tudo');
+export const VitrineAbrirContext = createContext(null);
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FiArrowDown, FiChevronRight } from 'react-icons/fi';
@@ -35,9 +36,18 @@ function Prateleira({ titulo, href, itens, estaNaSacola, adicionar, abrir }) {
   );
 }
 
-function CapaPilha({ disco, className, priority = false }) {
+function CapaPilha({ disco, className, priority = false, onAbrir }) {
   return (
-    <Link href={`/disco/discos/${disco.id}`} className={`vlPilhaCapa ${className}`} title={`${disco.artista} — ${disco.titulo}`}>
+    <Link
+      href={`/disco/discos/${disco.id}`}
+      className={`vlPilhaCapa ${className}`}
+      title={`${disco.artista} — ${disco.titulo}`}
+      onClick={(e) => {
+        if (!onAbrir || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        onAbrir(disco);
+      }}
+    >
       <img
         src={disco.capa_url}
         alt={`${disco.artista} — ${disco.titulo}`}
@@ -49,14 +59,14 @@ function CapaPilha({ disco, className, priority = false }) {
 }
 
 // Capas soltas como na bancada da loja, a do destaque por cima.
-function Pilha({ hero }) {
+function Pilha({ hero, onAbrir }) {
   if (!hero?.destaque && !hero?.capas?.length) return null;
   return (
     <div className="vlPilha">
       {/* O destaque vem primeiro na ordem do Tab; o z-index o mantém por cima das outras. */}
-      {hero.destaque && <CapaPilha disco={hero.destaque} className="vlPilhaDestaque" priority />}
+      {hero.destaque && <CapaPilha disco={hero.destaque} className="vlPilhaDestaque" priority onAbrir={onAbrir} />}
       {hero.capas.map((d, i) => (
-        <CapaPilha key={d.id} disco={d} className={`vlPilha${i + 1}`} />
+        <CapaPilha key={d.id} disco={d} className={`vlPilha${i + 1}`} onAbrir={onAbrir} />
       ))}
     </div>
   );
@@ -73,7 +83,8 @@ function irParaEstoque(e) {
 export default function VitrineLoja({ vitrine }) {
   const router = useRouter();
   const { estaNaSacola, adicionar } = useCart();
-  const abrir = (item) => router.push(`/disco/discos/${item.id}`);
+  const abrirNoCard = useContext(VitrineAbrirContext);
+  const abrir = abrirNoCard || ((item) => router.push(`/disco/discos/${item.id}`));
   const comuns = { estaNaSacola, adicionar, abrir };
   // Mesmo número de "Todo o estoque" quando o catálogo já contou; senão, o do servidor.
   const total = useContext(TotalEstoqueContext) || vitrine.total;
@@ -101,7 +112,7 @@ export default function VitrineLoja({ vitrine }) {
               </a>
             </p>
           </div>
-          <Pilha hero={vitrine.hero} />
+          <Pilha hero={vitrine.hero} onAbrir={abrirNoCard} />
         </section>
       )}
 

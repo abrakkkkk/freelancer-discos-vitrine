@@ -102,16 +102,16 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --bg: #f5f5f4;
+  --bg: #ecece8;
   --bg-card: #ffffff;
-  --bg-card-hover: #ececeb;
+  --bg-card-hover: #e5e5e0;
   --bg-input: #ffffff;
   --bg-modal: #ffffff;
   --bg-overlay: #050506;
 
-  --border: #d2d2d8;
-  --border-light: #bdbdc6;
-  --border-hover: #71717a;
+  --border: #8a8a94;
+  --border-light: #767680;
+  --border-hover: #3f3f46;
   --border-focus: #8b1e1e;
 
   --accent: #8b1e1e;
@@ -125,15 +125,16 @@
 
   --badge-neutral: #18181b;
 
-  --surface-subtle: #e4e4e7;
-  --surface-hover: #e7e7ea;
-  --skeleton-pulse: #e4e4e7;
-  --scrollbar-thumb: #b4b4bc;
-  --scrollbar-thumb-hover: #71717a;
+  --surface-subtle: #dfdfd9;
+  --surface-hover: #d8d8d2;
+  --skeleton-pulse: #e0e0da;
+  --scrollbar-thumb: #8a8a94;
+  --scrollbar-thumb-hover: #52525b;
 
-  --capa-vazia-bg: #e6e6e4;
-  --capa-vazia-borda: #ceced4;
-  --capa-vazia-icone: #52525b;
+  /* Capas sem foto em vinil preto para dar ritmo escuro dentro da grade clara */
+  --capa-vazia-bg: #18181b;
+  --capa-vazia-borda: #27272a;
+  --capa-vazia-icone: #a1a1aa;
 
   --aviso-desfazer-bg: #18181b;
   --aviso-desfazer-btn: #3f3f46;
@@ -145,32 +146,38 @@
   --perigo-hover-border: #b91c1c;
   --perigo-hover-text: #991b1b;
 
-  --disabled-bg: #e4e4e7;
-  --disabled-text: #71717a;
-  --paginacao-disabled: #a1a1aa;
+  --disabled-bg: #dfdfd9;
+  --disabled-text: #52525b;
+  --paginacao-disabled: #71717a;
 
   --link-abertura: #8b1e1e;
   --link-abertura-sublinhado: rgba(139, 30, 30, 0.5);
   --link-abertura-hover: #691414;
 
-  /* Cabeçalho integrado ao tema claro com a variante clara da logo */
-  --header-bg: #f5f5f4;
-  --header-border: #c4c4cc;
-  --header-text: #09090b;
-  --header-text-muted: #38383f;
-  --header-input-bg: #ffffff;
-  --header-input-border: #c4c4cc;
-  --header-btn-hover: #e4e4e7;
+  /* Moldura de vinil: cabeçalho escuro em Ônix preservando a logo original */
+  --header-bg: #09090b;
+  --header-border: #232328;
+  --header-text: #ffffff;
+  --header-text-muted: #a1a1aa;
+  --header-input-bg: #111114;
+  --header-input-border: #2d2d35;
+  --header-btn-hover: #202026;
 
   --pattern-color: #09090b;
-  --pattern-opacity: 0.055;
+  --pattern-opacity: 0.048;
 
+  --shadow-controle: 0 1px 2px rgba(9, 9, 11, 0.07);
+  --shadow-card: 0 1px 3px rgba(9, 9, 11, 0.08), 0 4px 10px rgba(9, 9, 11, 0.05);
+  --shadow-card-hover: 0 4px 12px rgba(9, 9, 11, 0.13), 0 10px 22px rgba(9, 9, 11, 0.08);
+  --shadow-painel: 0 2px 6px rgba(9, 9, 11, 0.08), 0 8px 20px rgba(9, 9, 11, 0.06);
+  --shadow-chrome-top: 0 4px 12px rgba(9, 9, 11, 0.16), 0 10px 24px rgba(9, 9, 11, 0.11);
+  --shadow-chrome-bottom: 0 -4px 12px rgba(9, 9, 11, 0.15), 0 -10px 24px rgba(9, 9, 11, 0.10);
   --shadow-md: 0 4px 14px rgba(9, 9, 11, 0.14);
   --shadow-drawer: 0 -8px 28px rgba(9, 9, 11, 0.18);
   --shadow-drawer-side: -12px 0 36px rgba(9, 9, 11, 0.16);
   --shadow-modal: 0 20px 50px rgba(9, 9, 11, 0.22);
-  --shadow-capa: 0 10px 24px rgba(9, 9, 11, 0.18);
-  --shadow-capa-destaque: 0 16px 34px rgba(9, 9, 11, 0.24);
+  --shadow-capa: 0 4px 10px rgba(9, 9, 11, 0.20), 0 14px 28px rgba(9, 9, 11, 0.22);
+  --shadow-capa-destaque: 0 8px 18px rgba(9, 9, 11, 0.28), 0 22px 44px rgba(9, 9, 11, 0.28);
   --backdrop-overlay: rgba(9, 9, 11, 0.56);
 }
 
@@ -208,6 +215,13 @@ html, body {
 
 html {
   background-color: var(--bg);
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Botões e campos não herdam a fonte do site por padrão. */
@@ -661,15 +675,29 @@ input[type='search']::-webkit-search-cancel-button {
 
 .sheetCapa > div {
   border-radius: var(--radius-capa);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-capa);
 }
 
-/* O fundo repete o da folha para cobrir o conteúdo que rola por baixo. */
+.sheetPreco {
+  font-family: var(--font-editorial), var(--font-title);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-strong);
+  margin-top: 8px;
+}
+
+/* O fundo repete o da folha para cobrir o conteúdo que rola por baixo, de ponta a ponta. */
 .sheetAcao {
   position: sticky;
   bottom: calc(-1 * (env(safe-area-inset-bottom, 16px) + 16px));
-  margin-top: 12px;
+  z-index: 3;
+  margin-top: 14px;
+  margin-left: -16px;
+  margin-right: -16px;
   margin-bottom: calc(-1 * (env(safe-area-inset-bottom, 16px) + 16px));
-  padding: 12px 0 calc(env(safe-area-inset-bottom, 16px) + 16px);
+  padding: 12px 16px calc(env(safe-area-inset-bottom, 16px) + 16px);
   background-color: var(--bg-modal);
   border-top: 1px solid var(--border);
 }
@@ -966,7 +994,7 @@ input[type='search']::-webkit-search-cancel-button {
     align-items: center;
     justify-content: center;
     background-color: var(--on-accent);
-    color: #8b1e1e;
+    color: var(--accent);
     font-size: 12px;
     font-weight: 800;
     min-width: 20px;
@@ -1014,8 +1042,10 @@ input[type='search']::-webkit-search-cancel-button {
 
   .productDetailDialog .sheetAcao {
     bottom: -24px;
+    margin-left: -24px;
+    margin-right: -24px;
     margin-bottom: -24px;
-    padding-bottom: 24px;
+    padding: 14px 24px 24px;
   }
 
   .cartDrawerBackdrop {
@@ -1201,17 +1231,20 @@ input[type='search']::-webkit-search-cancel-button {
   color: var(--on-accent);
 }
 
-/* Fechar a folha de detalhe fica sobre a capa, então precisa de fundo próprio. */
+/* Fechar a folha de detalhe fica fixo no topo direito ao rolar, com borda e sombra para destacar sobre qualquer capa. */
 .sheetFechar {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 2;
+  position: sticky;
+  top: 0;
+  align-self: flex-end;
+  flex-shrink: 0;
+  margin-bottom: -44px;
+  z-index: 4;
+  box-shadow: var(--shadow-md);
 }
 
 .botao--secundario.sheetFechar {
-  background-color: var(--surface-subtle);
-  border-color: transparent;
+  background-color: var(--bg-modal);
+  border-color: var(--border-light);
 }
 
 .botao:disabled:not([aria-busy='true']) {

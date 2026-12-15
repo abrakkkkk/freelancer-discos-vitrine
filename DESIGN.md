@@ -22,10 +22,10 @@ colors:
   zinco-texto: "#e4e4e7"
   zinco-secundario: "#a1a1aa"
   zinco-apagado: "#8a8a93"
-  papel-claro: "#f5f5f4"
-  papel-hover: "#ececeb"
-  borda-clara: "#d2d2d8"
-  borda-clara-estrutural: "#bdbdc6"
+  papel-claro: "#ecece8"
+  papel-hover: "#e5e5e0"
+  borda-clara: "#8a8a94"
+  borda-clara-estrutural: "#767680"
   tinta-clara-texto: "#141417"
   tinta-clara-secundaria: "#38383f"
   tinta-clara-apagada: "#4a4a52"
@@ -161,7 +161,7 @@ Paleta de alto contraste com tema escuro padrão (`:root`) e tema claro opcional
 
 ### Neutral
 - **Tema escuro (`:root`):** Ônix Escuro (`#09090b`) no fundo da página, Ônix Profundo (`#050506`) em sobreposições, Carvão de Campo (`#111114`) em inputs, Carvão de Superfície (`#151518`) em cards e Carvão Elevado (`#18181c`) em hover/modais; bordas `#232328` / `#2d2d35` / `#d4d4d8` (foco); textos `#ffffff` / `#e4e4e7` / `#a1a1aa` / `#8a8a93`.
-- **Tema claro (`:root[data-theme='light']`):** Papel Claro (`#f5f5f4`) no fundo da página e cabeçalho (com `public/logo-claro.png`), Branco Puro (`#ffffff`) em cards/inputs/modais, Papel Hover (`#ececeb`) no hover de cards; bordas `#d2d2d8` / `#bdbdc6` / `#8b1e1e` (foco); textos `#09090b` / `#141417` / `#38383f` / `#4a4a52`.
+- **Tema claro (`:root[data-theme='light']`):** "Moldura de Vinil" — cabeçalho, barra mobile e rodapé em Ônix Escuro (`#09090b`, preservando `public/logo.png`) com sombra arquitetônica (`--shadow-chrome-top` / `--shadow-chrome-bottom`), enquadrando miolo em Papel Pedra (`#ecece8`), Branco Puro (`#ffffff`) em cards/inputs/modais/lateral de filtros com elevação sutil (`--shadow-card` / `--shadow-painel` / `--shadow-controle`), Papel Hover (`#e5e5e0`) no hover, capas vazias em vinil preto (`#18181b`) e Sacola em 3 camadas (`#09090b` → `#ffffff` → `#ecece8`); bordas `#8a8a94` / `#767680` / `#8b1e1e` (foco); textos `#09090b` / `#141417` / `#38383f` / `#4a4a52`.
 
 ### Named Rules
 **The Solid Surface Rule.** Nenhuma superfície do sistema usa `backdrop-filter` nem `background`/`background-color` com `rgba()` ou `hsla()`. Toda camada é opaca e construída por contraste tonal sólido (regra auditada automaticamente nos testes).

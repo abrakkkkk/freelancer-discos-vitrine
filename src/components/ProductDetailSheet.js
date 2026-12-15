@@ -85,10 +85,7 @@ export default function ProductDetailSheet({
 
   return (
     <div className="productDetailBackdrop">
-      <div
-        onClick={onClose}
-        style={{ position: 'fixed', inset: 0, backgroundColor: 'var(--bg-overlay)', zIndex: 1 }}
-      />
+      <div onClick={onClose} className="cartFundo" />
 
       <div
         ref={dialogRef}
@@ -139,12 +136,7 @@ export default function ProductDetailSheet({
             >
               {item.titulo}
             </h2>
-            <p
-              className="tabularNums"
-              style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-strong)', marginTop: '8px' }}
-            >
-              {precoFormatado}
-            </p>
+            <p className="tabularNums sheetPreco">{precoFormatado}</p>
           </div>
         </div>
 
