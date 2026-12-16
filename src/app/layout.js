@@ -46,7 +46,7 @@ export const viewport = {
   themeColor: '#8b1e1e',
 };
 
-const SCRIPT_TEMA = `(function(){try{var s=localStorage.getItem('freelancer-tema');var t=(s==='light'||s==='dark')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
+const SCRIPT_TEMA = `(function(){try{var s=localStorage.getItem('freelancer-tema');var t=(s==='light'||s==='dark')?s:'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
 
 export default function RootLayout({ children }) {
   return (

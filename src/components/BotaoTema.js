@@ -13,9 +13,6 @@ function lerTemaPreferido() {
   } catch {
     // Ignora erro de armazenamento em modo privado restrito.
   }
-  if (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: light)').matches) {
-    return 'light';
-  }
   return 'dark';
 }
 
@@ -70,25 +67,11 @@ export default function BotaoTema({ className = '' }) {
       setTema(proximo);
     };
 
-    const media = typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-color-scheme: light)')
-      : null;
-    const aoMudarSistema = (e) => {
-      try {
-        if (localStorage.getItem(STORAGE_KEY)) return;
-      } catch {
-        // Segue a preferência do sistema.
-      }
-      aplicarTema(e.matches ? 'light' : 'dark', false);
-    };
-
     window.addEventListener('freelancer-tema-mudou', aoMudar);
     window.addEventListener('storage', aoMudarStorage);
-    media?.addEventListener?.('change', aoMudarSistema);
     return () => {
       window.removeEventListener('freelancer-tema-mudou', aoMudar);
       window.removeEventListener('storage', aoMudarStorage);
-      media?.removeEventListener?.('change', aoMudarSistema);
     };
   }, []);
 

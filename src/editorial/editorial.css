@@ -2988,8 +2988,8 @@ a.vlFaixaItem:focus-visible {
   position: relative;
   z-index: 2;
   margin-top: -16px;
-  padding: 19px 2px;
-  border-bottom: none;
+  padding: 22px 2px 16px;
+  border-bottom: 1px solid transparent;
   color: var(--header-text);
 }
 
@@ -2997,7 +2997,7 @@ a.vlFaixaItem:focus-visible {
   content: '';
   position: absolute;
   top: 0;
-  bottom: 0;
+  bottom: -1px;
   left: 50%;
   width: 100vw;
   transform: translateX(-50%);
@@ -3011,14 +3011,14 @@ a.vlFaixaItem:focus-visible {
 @media (max-width: 640px) {
   :root[data-theme='light'] .storeHeader {
     margin-top: -12px;
-    padding: 15px 2px;
+    padding: 18px 2px 12px;
   }
 }
 
 @media (min-width: 769px) {
   :root[data-theme='light'] .storeHeader {
     margin-top: -20px;
-    padding: 21px 2px;
+    padding: 26px 2px 16px;
   }
 }
 
