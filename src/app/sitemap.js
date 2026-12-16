@@ -81,6 +81,7 @@ export default async function sitemap() {
     { url: `${SITE}/compartilhar`, changeFrequency: 'monthly', priority: 0.3 },
     { url: `${SITE}/chegaram-agora`, changeFrequency: 'daily', priority: 0.7 },
     { url: `${SITE}/importados`, changeFrequency: 'daily', priority: 0.6 },
+    { url: `${SITE}/compactos`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${SITE}/generos`, changeFrequency: 'weekly', priority: 0.6 },
   ].map((p) => ({ ...p, lastModified: agora }));
 

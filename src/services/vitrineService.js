@@ -113,6 +113,16 @@ const consultaChegaramLegado = () =>
     .order('criado_em', { ascending: false });
 const consultaImportados = () =>
   ativosComCapa().ilike('observacao', '%importado%').order('criado_em', { ascending: false });
+const consultaCompactos = () =>
+  ativosComCapa().ilike('caixa', 'compactos').order('criado_em', { ascending: false });
+const consultaTodosCompactos = () =>
+  supabaseServer
+    .from('discos')
+    .select(COLUNAS)
+    .eq('ativo', true)
+    .eq('deletado', false)
+    .ilike('caixa', 'compactos')
+    .order('criado_em', { ascending: false });
 
 // Conta todos os discos ativos desde CORTE_NOVOS (com ou sem capa) para detectar recadastros em lote.
 async function buscarLotesDeRecadastro() {
@@ -190,6 +200,7 @@ export async function getChegaramAgora() {
   return resultado;
 }
 export const getImportados = () => listaCompleta(consultaImportados);
+export const getCompactos = () => listaCompleta(consultaTodosCompactos);
 
 async function candidatosChegaram() {
   const lotesRecadastro = await buscarLotesDeRecadastro();
@@ -205,12 +216,13 @@ async function candidatosChegaram() {
 /** Prateleiras da página inicial: só discos com capa. Se uma falhar, ela vem vazia. */
 export async function getVitrine() {
   if (cache && cache.expiresAt > Date.now()) return cache.data;
-  if (!supabaseServer) return { chegaram: [], destaques: [], importados: [], total: 0, hero: { destaque: null, capas: [] } };
+  if (!supabaseServer) return { chegaram: [], destaques: [], importados: [], compactos: [], total: 0, hero: { destaque: null, capas: [] } };
 
-  const [chegaram, destaques, importados, total, hero] = await Promise.all([
+  const [chegaram, destaques, importados, compactos, total, hero] = await Promise.all([
     candidatosChegaram().catch(() => []),
     emDestaque().catch(() => []),
     consultaImportados().limit(CANDIDATOS).then(({ data, error }) => (error ? [] : data)),
+    consultaCompactos().limit(CANDIDATOS).then(({ data, error }) => (error ? [] : data)),
     supabaseServer.from('discos').select('id', { count: 'exact', head: true })
       .eq('ativo', true).eq('deletado', false)
       .then(({ count, error }) => (error ? 0 : count || 0)),
@@ -220,12 +232,13 @@ export async function getVitrine() {
   // Contagem que falhou volta 0: usa a última boa e não guarda o resultado no cache.
   const totalBom = total || cache?.data.total || 0;
   // A pilha do hero e "Em destaque" são escolhidas à mão (podem repetir disco entre si);
-  // "Chegaram agora" e "Importados" não repetem nenhum deles.
+  // "Chegaram agora", "Importados" e "Compactos" não repetem nenhum deles.
   const usados = new Set([hero.destaque?.id, ...hero.capas.map((d) => d.id), ...destaques.map((d) => d.id)].filter(Boolean));
   const data = {
     chegaram: semRepetir(chegaram, usados),
     destaques,
     importados: semRepetir(importados, usados),
+    compactos: semRepetir(compactos, usados),
     total: totalBom,
     hero,
   };

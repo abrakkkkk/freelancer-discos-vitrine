@@ -48,6 +48,7 @@ export async function POST(request) {
   revalidatePath('/');
   revalidatePath('/chegaram-agora');
   revalidatePath('/importados');
+  revalidatePath('/compactos');
 
   // Item cadastrado ou editado no estoque já ganha capa e, se for disco, faixas e gêneros,
   // sem atrasar o estoque. A capa vem antes: assim a vitrine não precisa procurá-la a cada visita.

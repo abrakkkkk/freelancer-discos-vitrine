@@ -121,6 +121,7 @@ export default function VitrineLoja({ vitrine }) {
           <Prateleira titulo="Chegaram agora" href="/chegaram-agora" itens={vitrine.chegaram} {...comuns} />
           <Prateleira titulo="Em destaque" itens={vitrine.destaques} {...comuns} />
           <Prateleira titulo="Importados" href="/importados" itens={vitrine.importados} {...comuns} />
+          <Prateleira titulo="Compactos" href="/compactos" itens={vitrine.compactos} {...comuns} />
         </>
       )}
     </div>
