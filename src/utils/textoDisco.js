@@ -28,7 +28,7 @@ export function textoDoDisco(item, categoria) {
   const formato = FORMATO_LONGO[categoria] || 'Disco';
   const ano = anoDoDisco(item);
   const generos = generosDoItem(item).map((g) => g.nome);
-  const condicoes = condicoesDoItem(item);
+  const condicoes = condicoesDoItem(item, categoria);
   const rotuloCaixa = formatCaixa(item.caixa, item.loja);
 
   const frases = [

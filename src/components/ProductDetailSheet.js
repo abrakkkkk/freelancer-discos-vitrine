@@ -62,7 +62,7 @@ export default function ProductDetailSheet({
 
   const rotuloCaixa = formatCaixa(item.caixa, item.loja);
   const generos = tipo === 'discos' ? generosDoItem(item) : [];
-  const condicoes = condicoesDoItem(item);
+  const condicoes = condicoesDoItem(item, tipo);
   const rotuloCondicao = condicoes.length > 0 ? condicoes.join(', ') : ehDiscoNovo(item, tipo) ? 'Novo' : '';
   const recordLabel = extractRecordLabel(item.observacao);
   const cleanAno = item.ano && String(item.ano) !== 'null' ? String(item.ano).trim() : '';

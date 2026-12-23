@@ -33,7 +33,7 @@ export default function DiscoEditorialClient({ item, vizinhos = [], faixas = nul
 
   const rotuloCaixa = formatCaixa(item.caixa, item.loja);
   const generos = generosDoItem(item);
-  const condicoes = condicoesDoItem(item);
+  const condicoes = condicoesDoItem(item, item.categoria);
   const rotuloCondicao = condicoes.length > 0 ? condicoes.join(', ') : ehDiscoNovo(item, item.categoria) ? 'Novo' : '';
   const temCaixa = rotuloCaixa !== '—';
   const caixaHref = temCaixa ? hrefDaCaixa(item.loja, item.caixa) : null;

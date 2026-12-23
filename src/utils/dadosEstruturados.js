@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { hrefDaCaixa } from '@/utils/lojas';
 import { formatCaixa } from '@/utils/stringUtils';
 import { textoDoDisco } from '@/utils/textoDisco';
+import { condicoesDoItem } from '@/utils/condicoes';
 
 export const SITE = 'https://freelancerdiscos.com.br';
 const ORG_ID = `${SITE}/#loja`;
@@ -120,7 +121,7 @@ export function dadosDoDisco(item, categoria) {
   if (item.capa_url) produto.image = item.capa_url;
   if (item.artista) produto.brand = { '@type': 'Brand', name: item.artista };
   if (preco > 0) {
-    const temAvaria = Array.isArray(item.condicoes) && item.condicoes.length > 0;
+    const temAvaria = condicoesDoItem(item, categoria).length > 0;
     const ehNovo = !temAvaria && /\b(lacrado|sealed)\b/i.test(String(item.observacao || ''));
     produto.offers = {
       '@type': 'Offer',
