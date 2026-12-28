@@ -145,32 +145,42 @@ export const caixaService = {
       }
     }
 
-    const tabelas = ['discos', 'cds', 'dvds', 'vhs'];
-    // Sem try/catch: se uma tabela falhar, nada é cacheado e o erro chega à página.
-    const resultadosTabelas = await Promise.all(
-      tabelas.map((tabela) => fetchAllRowsFromTable(tabela, loja))
-    );
+    // Caminho principal: 1 RPC agrupada no Postgres em vez de varrer 12 mil+ linhas paginadas.
+    // Sem try/catch: se a consulta falhar, nada é cacheado e o erro chega à página.
+    let registros;
+    if (typeof supabaseServer.rpc === 'function') {
+      const { data, error } = await supabaseServer.rpc('contar_caixas_ativas', {
+        p_loja: loja || null,
+      });
+      if (error) throw new Error(`Erro ao contar caixas: ${error.message}`);
+      registros = Array.isArray(data) ? data : [];
+    } else {
+      const tabelas = ['discos', 'cds', 'dvds', 'vhs'];
+      const resultadosTabelas = await Promise.all(
+        tabelas.map((tabela) => fetchAllRowsFromTable(tabela, loja))
+      );
+      registros = resultadosTabelas.flat().map((item) => ({ ...item, total: 1 }));
+    }
 
-    for (const data of resultadosTabelas) {
-      for (const item of data) {
-        const raw = String(item.caixa || '').trim();
-        if (!raw) continue;
+    for (const item of registros) {
+      const raw = String(item.caixa || '').trim();
+      const quantidade = Number(item.total) || 0;
+      if (!raw || quantidade <= 0) continue;
 
-        const itemLoja = normalizarLoja(item.loja || loja, raw);
-        const chave = chaveCaixa(raw, itemLoja);
-        const chaveMapa = `${itemLoja}|${chave}`;
+      const itemLoja = normalizarLoja(item.loja || loja, raw);
+      const chave = chaveCaixa(raw, itemLoja);
+      const chaveMapa = `${itemLoja}|${chave}`;
 
-        if (mapaCaixas.has(chaveMapa)) {
-          mapaCaixas.get(chaveMapa).total += 1;
-        } else {
-          const label = /^\d+$/.test(chave) ? `Caixa ${chave}` : chave;
-          mapaCaixas.set(chaveMapa, {
-            caixa: chave,
-            loja: itemLoja,
-            label,
-            total: 1,
-          });
-        }
+      if (mapaCaixas.has(chaveMapa)) {
+        mapaCaixas.get(chaveMapa).total += quantidade;
+      } else {
+        const label = /^\d+$/.test(chave) ? `Caixa ${chave}` : chave;
+        mapaCaixas.set(chaveMapa, {
+          caixa: chave,
+          loja: itemLoja,
+          label,
+          total: quantidade,
+        });
       }
     }
 

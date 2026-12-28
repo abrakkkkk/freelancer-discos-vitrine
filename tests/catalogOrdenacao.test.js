@@ -114,7 +114,7 @@ vi.mock('@/lib/supabaseServer', () => ({
 }));
 
 const { catalogService, limparCachesCatalogo } = await import('../src/services/catalogService');
-const { caixaService } = await import('../src/services/caixaService');
+const { caixaService, limparCacheCaixas } = await import('../src/services/caixaService');
 
 describe('ordenação do catálogo', () => {
   beforeEach(() => {
@@ -376,5 +376,28 @@ describe('ordenação do catálogo', () => {
     expect(idxL1Painel10).toBeLessThan(idxL1Vitrine);
     expect(idxL1Vitrine).toBeLessThan(idxL2C1B);
     expect(idxL2C1B).toBeLessThan(idxL2Painel2);
+  });
+
+  it('caixaService usa RPC contar_caixas_ativas quando disponível e soma variantes da mesma caixa', async () => {
+    limparCacheCaixas();
+    const rpcSpy = vi.fn().mockResolvedValue({
+      data: [
+        { caixa: '5', loja: 'Loja 1', total: 120 },
+        { caixa: 'Caixa 05', loja: 'Loja 1', total: 15 },
+        { caixa: 'Caixa 2B', loja: 'Loja 2', total: 40 },
+      ],
+      error: null,
+    });
+    supabaseFalso.rpc = rpcSpy;
+
+    try {
+      const caixas = await caixaService.getCaixasComContagem('');
+      expect(rpcSpy).toHaveBeenCalledWith('contar_caixas_ativas', { p_loja: null });
+      expect(caixas.find((c) => c.loja === 'Loja 1' && c.caixa === '5')?.total).toBe(135);
+      expect(caixas.find((c) => c.loja === 'Loja 2' && c.caixa === 'Caixa 2B')?.total).toBe(40);
+    } finally {
+      delete supabaseFalso.rpc;
+      limparCacheCaixas();
+    }
   });
 });
