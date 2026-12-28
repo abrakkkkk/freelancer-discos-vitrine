@@ -11,7 +11,8 @@ import { nomeLojaPorSlug, hrefDaCaixa } from '@/utils/lojas';
 import { compartilhamento } from '@/utils/seo';
 import { JsonLd, trilha } from '@/utils/dadosEstruturados';
 
-export const revalidate = 3600;
+// O estoque avisa (/api/revalidar) quando há mudança; 6h é a rede de segurança.
+export const revalidate = 21600;
 
 export function generateStaticParams() {
   return [];

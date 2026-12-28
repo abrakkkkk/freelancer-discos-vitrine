@@ -2,7 +2,8 @@ import { notFound, redirect } from 'next/navigation';
 import PaginaGenero, { metadadosDoGenero } from '@/editorial/PaginaGenero';
 import { ehGeneroValido } from '@/utils/generos';
 
-export const revalidate = 3600;
+// O estoque avisa (/api/revalidar) quando há mudança; 6h é a rede de segurança.
+export const revalidate = 21600;
 
 export function generateStaticParams() {
   return [];

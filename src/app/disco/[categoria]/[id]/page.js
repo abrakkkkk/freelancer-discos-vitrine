@@ -12,8 +12,8 @@ import { dadosDoDisco, JsonLd } from '@/utils/dadosEstruturados';
 import { faixasDoItem } from '@/utils/faixas';
 import { nomeDoDisco, textoDoDisco, tituloDoDisco } from '@/utils/textoDisco';
 
-// O estoque avisa (/api/revalidar) quando o disco muda; 1h é a rede de segurança.
-export const revalidate = 3600;
+// O estoque avisa (/api/revalidar) quando o disco muda; 24h é a rede de segurança.
+export const revalidate = 86400;
 
 // Liga o cache por página na primeira visita (ISR) sem precisar gerar 12 mil páginas no build.
 export function generateStaticParams() {
