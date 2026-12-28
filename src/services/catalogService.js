@@ -1,4 +1,5 @@
 import { supabaseServer } from '@/lib/supabaseServer';
+import { comCacheServidor, TAG_ESTOQUE } from '@/lib/cacheServidor';
 import {
   removeAcentos,
   extractSearchTokens,
@@ -271,20 +272,25 @@ export function ordenarResultadosBusca(
   return lista;
 }
 
-// Ordem por caixa: loja, número da caixa (como número: 1, 2 … 10, não 1, 10, 2) e título,
-// a mesma ordem do caixote físico. O banco só ordena a coluna "caixa" como texto, então a
-// ordem é montada aqui sobre id/loja/caixa/título e guardada por 60 s.
-async function idsEmOrdemPorCaixa(
+function construirPosicoes(ids, grupos) {
+  const posicoes = new Map();
+  let offset = 0;
+  for (const totalGrupo of grupos) {
+    for (let i = 0; i < totalGrupo; i++) {
+      posicoes.set(ids[offset + i], { posicao: i + 1, total: totalGrupo });
+    }
+    offset += totalGrupo;
+  }
+  return posicoes;
+}
+
+async function buscarOrdemCaixaCompacta(
   category,
   filtroLoja,
   filtroGenero = '',
   filtroCaixa = '',
   direcao = 'asc'
 ) {
-  const cacheKey = `${category}|${filtroLoja || '__ALL__'}|${filtroCaixa}|${filtroGenero}|${direcao}`;
-  const cached = ordemCaixaCache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) return cached.resultado;
-
   const isVideo = category === 'dvds' || category === 'vhs';
   const colunasOrdem = isVideo ? 'id, loja, caixa, titulo' : 'id, loja, caixa, titulo, artista';
 
@@ -322,10 +328,10 @@ async function idsEmOrdemPorCaixa(
       (isVideo ? 0 : comparadorTexto.compare(a.item.artista || '', b.item.artista || '')) ||
       String(a.item.id).localeCompare(String(b.item.id))
   );
-  // Posição de cada item dentro da sua caixa, para o cabeçalho avisar quando a caixa
-  // começou na página anterior ("continuação, 41–80 de 118").
+
+  // Guarda só ids e tamanho de cada caixa (JSON compacto ~76 KB) para caber no Data Cache compartilhado.
   const ids = comChave.map(({ item }) => item.id);
-  const posicoes = new Map();
+  const grupos = [];
   let inicioGrupo = 0;
   for (let i = 1; i <= comChave.length; i++) {
     const atual = comChave[i];
@@ -337,13 +343,40 @@ async function idsEmOrdemPorCaixa(
       atual.chave.loja !== anterior.chave.loja ||
       atual.chave.texto !== anterior.chave.texto;
     if (!mudou) continue;
-    const totalGrupo = i - inicioGrupo;
-    for (let j = inicioGrupo; j < i; j++) {
-      posicoes.set(comChave[j].item.id, { posicao: j - inicioGrupo + 1, total: totalGrupo });
-    }
+    grupos.push(i - inicioGrupo);
     inicioGrupo = i;
   }
-  const resultado = { ids, posicoes };
+
+  return { ids, grupos };
+}
+
+const buscarOrdemCaixaCacheada = comCacheServidor(
+  buscarOrdemCaixaCompacta,
+  ['ordem-caixa-v1'],
+  { tags: [TAG_ESTOQUE], revalidate: 3600 }
+);
+
+// Ordem por caixa: loja, número da caixa (como número: 1, 2 … 10, não 1, 10, 2) e título,
+// a mesma ordem do caixote físico. Guardada no Data Cache compartilhado (1h / tag estoque) e em memória (60s).
+async function idsEmOrdemPorCaixa(
+  category,
+  filtroLoja,
+  filtroGenero = '',
+  filtroCaixa = '',
+  direcao = 'asc'
+) {
+  const cacheKey = `${category}|${filtroLoja || '__ALL__'}|${filtroCaixa}|${filtroGenero}|${direcao}`;
+  const cached = ordemCaixaCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) return cached.resultado;
+
+  const { ids, grupos } = await buscarOrdemCaixaCacheada(
+    category,
+    filtroLoja,
+    filtroGenero,
+    filtroCaixa,
+    direcao
+  );
+  const resultado = { ids, posicoes: construirPosicoes(ids, grupos) };
   setCacheLru(ordemCaixaCache, cacheKey, { resultado, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS }, ORDEM_CAIXA_CACHE_MAX_ENTRIES);
   return resultado;
 }

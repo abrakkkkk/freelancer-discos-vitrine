@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { after } from 'next/server';
+import { TAG_ESTOQUE } from '@/lib/cacheServidor';
 import { isValidCategory, limparCachesCatalogo } from '@/services/catalogService';
 import { limparCacheCaixas } from '@/services/caixaService';
 import { limparCacheVitrine } from '@/services/vitrineService';
@@ -40,6 +41,7 @@ export async function POST(request) {
   limparCacheCaixas();
   limparCacheVitrine();
   limparCacheDestaques();
+  revalidateTag(TAG_ESTOQUE, { expire: 0 });
 
   ids.forEach((id) => revalidatePath(`/disco/${categoria}/${id}`));
   revalidatePath('/lojas', 'layout');

@@ -1,5 +1,6 @@
 import 'server-only';
 import { supabaseServer } from '@/lib/supabaseServer';
+import { comCacheServidor, TAG_ESTOQUE } from '@/lib/cacheServidor';
 import {
   CORTE_NOVOS,
   detectarLotesDeRecadastro,
@@ -178,7 +179,7 @@ async function listaCompleta(consulta) {
 const consultaCaixa49Antiga = () =>
   ativosComCapa().eq('loja', 'Loja 1').eq('caixa', '49').lt('criado_em', CORTE_49).order('criado_em', { ascending: false });
 
-export async function getChegaramAgora() {
+async function buscarChegaramAgoraSemCache() {
   if (!supabaseServer) return [];
   const lotesRecadastro = await buscarLotesDeRecadastro();
   const [novos, legado, caixa49] = await Promise.all([
@@ -198,6 +199,17 @@ export async function getChegaramAgora() {
     resultado.push(item);
   }
   return resultado;
+}
+
+const getChegaramAgoraCacheado = comCacheServidor(
+  buscarChegaramAgoraSemCache,
+  ['vitrine-chegaram-agora-v1'],
+  { tags: [TAG_ESTOQUE], revalidate: 3600 }
+);
+
+export async function getChegaramAgora() {
+  if (!supabaseServer) return [];
+  return getChegaramAgoraCacheado();
 }
 export const getImportados = () => listaCompleta(consultaImportados);
 export const getCompactos = () => listaCompleta(consultaTodosCompactos);
